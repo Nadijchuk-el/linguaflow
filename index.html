@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LinguaFlow" />
-  <title>LinguaFlow — CZ & EN Trenér</title>
+  <title>LinguaFlow v.5 — CZ & EN Trenér</title>
   <script>
     // Dynamic PWA Manifest & Custom Vector App Icon (works on GitHub Pages / Netlify / Chrome)
     (function setupPWA() {
@@ -39,7 +39,7 @@
 
         const baseHref = window.location.href.split('#')[0].split('?')[0];
         const manifest = {
-          name: 'LinguaFlow — CZ & EN Trenér',
+          name: 'LinguaFlow v.5 — CZ & EN Trenér',
           short_name: 'LinguaFlow',
           description: 'Vědecky podložený trenér češtiny a angličtiny pro rodilé mluvčí ukrajinštiny.',
           start_url: baseHref,
@@ -109,6 +109,7 @@
       // =========================================================================
       // 1. CONSTANTS, STORAGE KEYS & MULTILINGUAL UI DICTIONARY (CZ / UKR / EN)
       // =========================================================================
+      const APP_VERSION = 'v.5';
       const STORAGE_KEY = 'linguaflow_html_v1';
       const GEMINI_MODEL = 'gemini-2.5-flash';
 
@@ -2575,75 +2576,10 @@
         const lng = state.targetLang;
         const prof = state.profiles[lng];
 
-        // ACTIVE TEST RUNNER
-        if (view.test.activeLang && !view.test.result) {
-          const qs = PLACEMENT_TESTS[view.test.activeLang];
-          const q = qs[view.test.idx];
-          const isLastQuestion = view.test.idx === qs.length - 1;
-          const pct = Math.round(((view.test.idx + 1) / qs.length) * 100);
-          return `
-            <div class="max-w-xl mx-auto space-y-5">
-              <div class="flex items-center gap-3">
-                <button type="button" id="btn-cancel-test" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">✕</button>
-                <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
-                </div>
-                <span class="text-xs font-bold text-slate-500">${view.test.idx + 1} / ${qs.length}</span>
-              </div>
-
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-5">
-                <div class="flex items-center justify-between">
-                  <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
-                    ${view.test.activeLang.toUpperCase()} • ${q.level}
-                  </span>
-                  <span class="text-xs text-slate-400">${escapeHtml(q.area)}</span>
-                </div>
-
-                <h3 class="text-lg font-bold">${escapeHtml(q.prompt)}</h3>
-
-                ${q.type === 'mcq' ? `
-                  <div class="space-y-2">
-                    ${q.options.map((opt) => `
-                      <button type="button" data-testopt="${escapeHtml(opt)}"
-                        class="w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${view.test.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'}">
-                        ${escapeHtml(opt)}
-                      </button>
-                    `).join('')}
-                  </div>
-                ` : `
-                  <input id="inp-test-open" type="text" value="${escapeHtml(view.test.currentVal)}" placeholder="Napiš odpověď..."
-                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm" />
-                `}
-
-                <div class="space-y-1.5">
-                  <p class="text-xs font-semibold text-slate-500">${t.confidenceTitle}</p>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    ${[
-                      { id: 'guess', label: t.confGuess },
-                      { id: 'likely', label: t.confLikely },
-                      { id: 'certain', label: t.confCertain }
-                    ].map((c) => `
-                      <button type="button" data-testconf="${c.id}"
-                        class="py-2 rounded-xl text-xs font-bold border ${view.test.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
-                        ${c.label}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <button type="button" id="btn-test-next" ${view.test.currentVal.trim() ? '' : 'disabled'}
-                  class="w-full py-3.5 rounded-xl ${isLastQuestion ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-40 text-white font-extrabold text-sm transition">
-                  ${isLastQuestion ? '✓ ' + t.evaluateTestBtn : t.nextBtn + ' →'}
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
-        // TEST RECAP & LEVEL CHOICE SCREEN
+        // TEST RECAP & LEVEL CHOICE SCREEN (checked before active test runner so results always display)
         if (view.test.result) {
           const r = view.test.result;
-          const resProf = state.profiles[r.lang];
+          const resProf = state.profiles[r.lang] || prof;
           const activeLvl = resProf.activeCefr || r.cefr;
           return `
             <div class="max-w-3xl mx-auto space-y-5">
@@ -2714,6 +2650,71 @@
               </div>
 
               ${renderCefrLevelSelector(r.lang, view.test.inspectedLevel, t)}
+            </div>
+          `;
+        }
+
+        // ACTIVE TEST RUNNER
+        if (view.test.activeLang && !view.test.result) {
+          const qs = PLACEMENT_TESTS[view.test.activeLang];
+          const q = qs[view.test.idx];
+          const isLastQuestion = view.test.idx === qs.length - 1;
+          const pct = Math.round(((view.test.idx + 1) / qs.length) * 100);
+          return `
+            <div class="max-w-xl mx-auto space-y-5">
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-cancel-test" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">✕</button>
+                <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-500">${view.test.idx + 1} / ${qs.length}</span>
+              </div>
+
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                    ${view.test.activeLang.toUpperCase()} • ${q.level}
+                  </span>
+                  <span class="text-xs text-slate-400">${escapeHtml(q.area)}</span>
+                </div>
+
+                <h3 class="text-lg font-bold">${escapeHtml(q.prompt)}</h3>
+
+                ${q.type === 'mcq' ? `
+                  <div class="space-y-2">
+                    ${q.options.map((opt) => `
+                      <button type="button" data-testopt="${escapeHtml(opt)}"
+                        class="w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${view.test.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'}">
+                        ${escapeHtml(opt)}
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <input id="inp-test-open" type="text" value="${escapeHtml(view.test.currentVal)}" placeholder="Napiš odpověď..."
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm" />
+                `}
+
+                <div class="space-y-1.5">
+                  <p class="text-xs font-semibold text-slate-500">${t.confidenceTitle}</p>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[
+                      { id: 'guess', label: t.confGuess },
+                      { id: 'likely', label: t.confLikely },
+                      { id: 'certain', label: t.confCertain }
+                    ].map((c) => `
+                      <button type="button" data-testconf="${c.id}"
+                        class="py-2 rounded-xl text-xs font-bold border ${view.test.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                        ${c.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <button type="button" id="btn-test-next" ${view.test.currentVal.trim() ? '' : 'disabled'}
+                  class="w-full py-3.5 rounded-xl ${isLastQuestion ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-40 text-white font-extrabold text-sm transition">
+                  ${isLastQuestion ? '✓ ' + t.evaluateTestBtn : t.nextBtn + ' →'}
+                </button>
+              </div>
             </div>
           `;
         }
@@ -2889,9 +2890,10 @@
           <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
             <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
               <div class="flex items-center gap-6">
-                <div class="flex items-center gap-2">
-                  <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm">LF</div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm shrink-0">LF</div>
                   <span class="font-extrabold tracking-tight hidden sm:inline">LinguaFlow</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold shrink-0">${APP_VERSION}</span>
                 </div>
                 <nav class="hidden md:flex items-center gap-1">
                   ${navItems.map((n) => `
@@ -3644,7 +3646,12 @@
         }
 
         document.querySelectorAll('[data-testopt]').forEach((el) => {
-          el.onclick = () => { view.test.currentVal = el.dataset.testopt; render(); };
+          el.onclick = () => {
+            view.test.currentVal = el.dataset.testopt;
+            const btn = document.getElementById('btn-test-next');
+            if (btn) btn.disabled = !view.test.currentVal.trim();
+            render();
+          };
         });
         const inpTestOpen = document.getElementById('inp-test-open');
         if (inpTestOpen) {
@@ -3652,6 +3659,13 @@
             view.test.currentVal = e.target.value;
             const btn = document.getElementById('btn-test-next');
             if (btn) btn.disabled = !view.test.currentVal.trim();
+          };
+          inpTestOpen.onkeydown = (e) => {
+            if (e.key === 'Enter' && view.test.currentVal.trim()) {
+              e.preventDefault();
+              const btn = document.getElementById('btn-test-next');
+              if (btn) btn.click();
+            }
           };
         }
         document.querySelectorAll('[data-testconf]').forEach((el) => {
@@ -3661,9 +3675,12 @@
         const btnTestNext = document.getElementById('btn-test-next');
         if (btnTestNext) {
           btnTestNext.onclick = () => {
-            const qs = PLACEMENT_TESTS[view.test.activeLang];
+            const langKey = view.test.activeLang || state.targetLang;
+            const qs = PLACEMENT_TESTS[langKey];
+            if (!qs || !qs[view.test.idx]) return;
             const q = qs[view.test.idx];
-            view.test.answers[q.id] = { val: view.test.currentVal.trim(), conf: view.test.confidence };
+            view.test.answers[q.id] = { val: (view.test.currentVal || '').trim(), conf: view.test.confidence || 'likely' };
+
             if (view.test.idx + 1 < qs.length) {
               view.test.idx += 1;
               view.test.currentVal = '';
@@ -3671,7 +3688,8 @@
               render();
               return;
             }
-            // Grade Placement Test
+
+            // Grade Placement Test (construct result BEFORE storage/scroll operations so recap ALWAYS renders)
             const weights = { A2: 1, B1: 1.4, B2: 1.8, C1: 2.2 };
             let score = 0;
             let max = 0;
@@ -3679,6 +3697,7 @@
             const misses = {};
             const hyperErrors = [];
             const breakdown = [];
+            const pendingMistakes = [];
 
             qs.forEach((item) => {
               const w = weights[item.level] || 1;
@@ -3709,26 +3728,26 @@
                 misses[item.area] = (misses[item.area] || 0) + (isHyper ? 2 : 1);
                 if (isHyper) hyperErrors.push({ area: item.area, rule: item.rule });
                 const resolvedExample = item.type === 'mcq' || item.type === 'cloze'
-                  ? item.prompt.replace('___', item.answer)
-                  : item.expected;
-                logMistake({
+                  ? item.prompt.replace('___', item.answer || '')
+                  : (item.expected || '');
+                pendingMistakes.push({
                   phrase: item.answer || item.expected,
                   ukrHint: item.type === 'open' ? item.prompt : `${item.area}: ${item.prompt}`,
                   expected: item.answer || item.expected,
                   example: resolvedExample,
                   note: item.rule,
                   isHypercorrection: isHyper
-                }, view.test.activeLang);
+                });
               }
             });
 
-            const ratio = score / max;
+            const ratio = max > 0 ? score / max : 0;
             const pct = Math.round(ratio * 100);
             const cefr = ratio >= 0.9 ? 'C1' : ratio >= 0.75 ? 'B2' : ratio >= 0.56 ? 'B1' : ratio >= 0.36 ? 'A2' : 'A1';
             const weakAreas = Object.entries(misses).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
             const finalWeak = weakAreas.length ? weakAreas : ['Pokročilá stylistika (C1/C2)'];
 
-            const targetProf = state.profiles[view.test.activeLang];
+            const targetProf = state.profiles[langKey];
             targetProf.cefr = cefr;
             targetProf.activeCefr = cefr;
             targetProf.weakAreas = finalWeak;
@@ -3741,11 +3760,12 @@
               totalCount: qs.length
             });
             targetProf.testHistory = targetProf.testHistory.slice(0, 20);
-            saveState();
+            state.targetLang = langKey;
 
+            view.test.activeLang = langKey;
             view.test.inspectedLevel = cefr;
             view.test.result = {
-              lang: view.test.activeLang,
+              lang: langKey,
               cefr,
               pct,
               correctCount,
@@ -3754,12 +3774,41 @@
               hyperErrors,
               breakdown
             };
+
+            // Render evaluation recap immediately before persistence/scroll side-effects
             render();
+
+            try {
+              pendingMistakes.forEach((m) => logMistake(m, langKey));
+              saveState();
+            } catch {
+              // Non-blocking storage safeguard
+            }
+
+            try {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              document.documentElement.scrollTop = 0;
+              document.body.scrollTop = 0;
+            } catch {
+              // Non-blocking scroll safeguard
+            }
           };
         }
 
         const btnCloseTestRes = document.getElementById('btn-close-test-result');
-        if (btnCloseTestRes) btnCloseTestRes.onclick = () => { view.test.activeLang = null; view.test.result = null; view.tab = 'today'; render(); };
+        if (btnCloseTestRes) {
+          btnCloseTestRes.onclick = () => {
+            if (view.test.result?.lang) {
+              state.targetLang = view.test.result.lang;
+            }
+            view.test.activeLang = null;
+            view.test.result = null;
+            view.tab = 'today';
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+        }
 
         // API Key & Backup Events
         const btnSaveApi = document.getElementById('btn-save-apikey');
