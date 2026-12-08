@@ -1464,6 +1464,7 @@
           fetchingSubs: false,
           loading: false,
           lesson: null,
+          excludedPhrases: [],
           step: 1,
           selected: [],
           clozeInputs: {},
@@ -1474,8 +1475,8 @@
         },
         roleplay: {
           scenarioId: 'work',
-          customScenarioText: '',
           isCustom: false,
+          customScenarioText: '',
           messages: [],
           input: '',
           sending: false
@@ -1508,7 +1509,7 @@
             view.toast = '';
             render();
           }
-        }, 3200);
+        }, 3000);
       }
 
       // =========================================================================
@@ -1532,7 +1533,18 @@
           .trim();
       }
 
-      // Check if word/expression is already in dictionary or was explicitly rejected
+      function sanitizeToExpression(text) {
+        const cleaned = String(text || '')
+          .replace(/[.!?]+$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const words = cleaned.split(' ').filter(Boolean);
+        if (words.length > 4) {
+          return words.slice(0, 4).join(' ');
+        }
+        return cleaned;
+      }
+
       function isWordKnownOrRejected(phrase, lang) {
         const norm = normalize(phrase);
         if (!norm) return false;
@@ -1544,17 +1556,6 @@
         if (inCards) return true;
         const rejectedList = state.rejectedWords?.[lang] || [];
         return rejectedList.includes(norm);
-      }
-
-      // Enforce studying words & short collocations (1–4 words), never full sentences
-      function sanitizeToExpression(rawText) {
-        const cleaned = String(rawText || '')
-          .replace(/[.!?]+$/g, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-        const words = cleaned.split(' ').filter(Boolean);
-        if (words.length <= 4) return cleaned;
-        return words.slice(0, 4).join(' ');
       }
 
       function isFuzzyMatch(input, expected) {
@@ -1684,29 +1685,29 @@
 
         if (!found && mistake.phrase && mistake.phrase.length > 1) {
           const cat = lng === 'cz' ? 'traps' : 'work';
+          const cleanExpr = sanitizeToExpression(mistake.phrase);
           const cleanRule = (mistake.note || '').replace(/\.$/, '');
-          const shortExpr = sanitizeToExpression(mistake.phrase);
           const promptText = mistake.ukrHint
             ? mistake.ukrHint
             : cleanRule
-            ? `Oprav tvar podle pravidla: ${cleanRule}`
+            ? `Oprav podle pravidla: ${cleanRule}`
             : `Napiš správný tvar výrazu`;
-          const exSentence = mistake.example || mistake.expected || shortExpr;
-          const targetWord = (mistake.expected || shortExpr).split(' ')[0];
+          const exSentence = mistake.example || mistake.expected || cleanExpr;
+          const targetWord = (mistake.expected || cleanExpr).split(' ')[0];
           const auto = createCard(
             'err-' + Date.now() + Math.random().toString(36).slice(2, 4),
             lng,
             cat,
-            shortExpr,
+            cleanExpr,
             promptText,
             exSentence,
             exSentence.includes(targetWord) ? exSentence.replace(targetWord, '___') : `${exSentence} (___)`,
             targetWord,
-            mistake.note || 'Procvič správný tvar výrazu z chyby.',
+            mistake.note || 'Procvič správný tvar z chyby.',
             null,
             'B1',
             'neutral',
-            mistake.ukrHint || promptText
+            promptText
           );
           auto.isErrorDrill = true;
           auto.status = 'learning';
@@ -1768,45 +1769,29 @@
         return m ? m[1] : null;
       }
 
-      // Extract YouTube captions via timedtext / public CORS-enabled endpoints
-      async function fetchYouTubeSubtitles(ytId, targetLang) {
-        const langCodes = targetLang === 'cz' ? ['cs', 'cs-CZ', 'en'] : ['en', 'en-US', 'en-GB'];
-        const parseXmlSubs = (xmlText) => {
-          if (!xmlText || !xmlText.includes('<text')) return '';
-          const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-          const nodes = Array.from(doc.querySelectorAll('text'));
-          const lines = nodes.map((n) => {
-            const startSec = Math.floor(Number(n.getAttribute('start') || 0));
-            const mm = Math.floor(startSec / 60);
-            const ss = String(startSec % 60).padStart(2, '0');
-            const rawTxt = (n.textContent || '')
-              .replace(/&amp;/g, '&')
-              .replace(/&quot;/g, '"')
-              .replace(/&#39;/g, "'")
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim();
-            return rawTxt ? `${mm}:${ss} ${rawTxt}` : '';
-          }).filter(Boolean);
-          return lines.join('\n');
-        };
-
+      async function fetchYouTubeSubtitles(videoId, targetLang) {
+        const langCodes = targetLang === 'cz' ? ['cs', 'en'] : ['en', 'en-US', 'en-GB'];
         for (const lc of langCodes) {
-          const directUrl = `https://video.google.com/timedtext?lang=${lc}&v=${ytId}`;
-          const candidates = [
-            directUrl,
-            `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`
-          ];
-          for (const endpoint of candidates) {
-            try {
-              const res = await fetch(endpoint);
-              if (!res.ok) continue;
-              const txt = await res.text();
-              const parsed = parseXmlSubs(txt);
-              if (parsed && parsed.length > 40) return parsed;
-            } catch {
-              // Try next endpoint
+          try {
+            const directUrl = `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=${lc}`;
+            const res = await fetch(directUrl);
+            if (res.ok) {
+              const xmlText = await res.text();
+              if (xmlText && xmlText.includes('<text')) {
+                const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+                const nodes = Array.from(doc.querySelectorAll('text'));
+                const lines = nodes.map((n) => {
+                  const sec = Math.floor(Number(n.getAttribute('start') || 0));
+                  const mins = Math.floor(sec / 60);
+                  const rem = String(sec % 60).padStart(2, '0');
+                  const txt = (n.textContent || '').replace(/\s+/g, ' ').trim();
+                  return txt ? `${mins}:${rem} ${txt}` : '';
+                }).filter(Boolean);
+                if (lines.length >= 2) return lines.join('\n');
+              }
             }
+          } catch {
+            // Try next fallback
           }
         }
         return '';
@@ -1832,11 +1817,11 @@
       }
 
       // =========================================================================
-      // 6. SMART OFFLINE GENERATORS (CLEAN WORDS & COLLOCATIONS ONLY)
+      // 6. SMART OFFLINE GENERATORS (WHEN NO GEMINI API KEY IS ENTERED)
       // =========================================================================
       function offlineGenerateWord(raw, targetLang, category) {
         const q = sanitizeToExpression(raw);
-        const existing = state.cards.find((c) => normalize(c.phrase).includes(normalize(q)) || normalize(c.ukr).includes(normalize(q)));
+        const existing = state.cards.find((c) => c.lang === targetLang && (normalize(c.phrase) === normalize(q) || normalize(c.ukr).includes(normalize(q))));
         if (existing) {
           return {
             phrase: existing.phrase,
@@ -1859,8 +1844,9 @@
         };
       }
 
-      // Clean, meaningful word/collocation extractor from video subtitles (no nonsense tokens)
-      function offlineExtractVideoLesson(transcript, targetLang) {
+      // Clean, meaningful word/collocation extractor from video subtitles (no nonsense tokens, supports excluding previously shown words)
+      function offlineExtractVideoLesson(transcript, targetLang, excludedPhrases = []) {
+        const excludedSet = new Set(excludedPhrases.map((p) => normalize(p)));
         const cleanTranscript = String(transcript || '')
           .replace(/https?:\/\/\S+/gi, ' ')
           .replace(/<[^>]+>/g, ' ')
@@ -1890,7 +1876,8 @@
           rawTokens.forEach((tok) => {
             const low = tok.toLowerCase();
             if (stopWords.has(low)) return;
-            if (/^(.)\1{2,}$/.test(low)) return; // Filter repeated char gibberish
+            if (/^(.)\1{2,}$/.test(low)) return;
+            if (excludedSet.has(normalize(tok))) return;
             if (!wordMap.has(low)) {
               wordMap.set(low, { token: tok, sentence: line });
             }
@@ -1904,7 +1891,7 @@
           const clozeSent = item.sentence.replace(new RegExp(item.token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___');
           return {
             phrase,
-            ukr: matchedCard ? matchedCard.ukr : (targetLang === 'cz' ? `Ключове слово з відео: «${phrase}»` : `Ключове слово з відео: «${phrase}»`),
+            ukr: matchedCard ? matchedCard.ukr : `Ключове слово з відео: «${phrase}»`,
             example: item.sentence,
             clozeSentence: clozeSent.includes('___') ? clozeSent : `${item.sentence} (___)`,
             clozeAnswer: item.token,
@@ -1912,9 +1899,12 @@
           };
         });
 
-        while (words.length < 10) {
-          const langPool = state.cards.filter((c) => c.lang === targetLang);
-          const fallback = langPool[words.length % langPool.length];
+        const langPool = state.cards.filter((c) => c.lang === targetLang && !excludedSet.has(normalize(c.phrase)) && !words.some((w) => normalize(w.phrase) === normalize(c.phrase)));
+        const fallbackSource = langPool.length ? langPool : state.cards.filter((c) => c.lang === targetLang);
+        let fbIdx = 0;
+        while (words.length < 10 && fallbackSource.length > 0) {
+          const fallback = fallbackSource[fbIdx % fallbackSource.length];
+          fbIdx += 1;
           words.push({
             phrase: sanitizeToExpression(fallback.phrase),
             ukr: fallback.ukr,
@@ -2726,31 +2716,46 @@
                   </div>
 
                   ${v.step === 1 ? `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+                      <span class="text-xs font-semibold text-slate-500">Vyber u každého slova, zda ho chceš přidat do slovníku:</span>
+                      <div class="flex gap-1.5">
+                        <button type="button" id="btn-vsel-all" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Vybrat vše</button>
+                        <button type="button" id="btn-vsel-none" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Zrušit výběr</button>
+                      </div>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                       ${v.lesson.words.map((w, i) => {
                         const alreadySaved = isWordKnownOrRejected(w.phrase, lng);
+                        const isChecked = v.selected.includes(i);
                         return `
-                          <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-1.5">
+                          <div class="p-3.5 rounded-2xl border transition ${isChecked ? 'border-emerald-400 dark:border-emerald-700 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 opacity-75'} space-y-2">
                             <div class="flex items-start justify-between gap-2">
-                              <label class="flex items-start gap-2 cursor-pointer">
-                                <input type="checkbox" data-vsel="${i}" ${v.selected.includes(i) ? 'checked' : ''} class="mt-1 rounded text-indigo-600" />
-                                <div>
-                                  <div class="flex items-center gap-1.5 flex-wrap">
-                                    <p class="font-bold text-sm">${escapeHtml(w.phrase)}</p>
-                                    ${alreadySaved ? `<span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">Ve slovníku</span>` : ''}
-                                  </div>
-                                  <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(w.ukr)}</p>
+                              <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  <p class="font-bold text-sm">${escapeHtml(w.phrase)}</p>
+                                  ${alreadySaved ? `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold">Už ve slovníku</span>` : ''}
                                 </div>
-                              </label>
+                                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(w.ukr)}</p>
+                              </div>
                               ${renderAudioButtons(w.phrase, lng)}
                             </div>
                             <p class="text-xs text-slate-600 dark:text-slate-300">Kontext: „${escapeHtml(w.example)}“</p>
                             <p class="text-[11px] text-slate-400">${escapeHtml(w.grammarNote)}</p>
+                            <div class="pt-1 flex items-center gap-2">
+                              <button type="button" data-vsel-set="${i}:1"
+                                class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold border transition ${isChecked ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                ✓ Přidat do slovníku
+                              </button>
+                              <button type="button" data-vsel-set="${i}:0"
+                                class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold border transition ${!isChecked ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                ✕ Nepřidávat
+                              </button>
+                            </div>
                           </div>
                         `;
                       }).join('')}
                     </div>
-                    <button type="button" id="btn-save-video-srs" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold">
+                    <button type="button" id="btn-save-video-srs" ${v.selected.length === 0 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-emerald-600 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">
                       ${t.saveSelectedSrs} (${v.selected.length})
                     </button>
                   ` : ''}
@@ -4005,11 +4010,12 @@
             const d = DEMO_VIDEOS[state.targetLang];
             view.video.url = d.url;
             view.video.transcript = d.transcript;
+            view.video.excludedPhrases = [];
             render();
           };
         }
         const inpYtUrl = document.getElementById('inp-yt-url');
-        if (inpYtUrl) inpYtUrl.onchange = (e) => { view.video.url = e.target.value; render(); };
+        if (inpYtUrl) inpYtUrl.onchange = (e) => { view.video.url = e.target.value; view.video.excludedPhrases = []; render(); };
         const inpYtTrans = document.getElementById('inp-yt-transcript');
         if (inpYtTrans) inpYtTrans.oninput = (e) => { view.video.transcript = e.target.value; };
 
@@ -4058,12 +4064,24 @@
               return;
             }
 
+            if (view.video.lesson?.words?.length) {
+              view.video.lesson.words.forEach((w) => {
+                const norm = normalize(w.phrase);
+                if (norm && !view.video.excludedPhrases.includes(norm)) {
+                  view.video.excludedPhrases.push(norm);
+                }
+              });
+            }
+
             view.video.loading = true;
             render();
             const targetName = state.targetLang === 'cz' ? 'Czech' : 'English';
+            const excludePrompt = view.video.excludedPhrases.length
+              ? ` IMPORTANT: Do NOT include any of these already shown words/phrases: [${view.video.excludedPhrases.join(', ')}]. Pick 10 completely DIFFERENT words/expressions.`
+              : '';
             try {
               const res = await callGeminiAPI(
-                `Extract 10 meaningful key WORDS or short COLLOCATIONS (1 to 3 words max, NEVER full sentences, no gibberish or timestamps) in ${targetName} + 3 short UKR->${targetName} expression translations from the video transcript. Never use Russian. Return JSON: { "words": [{ "phrase": "", "ukr": "", "example": "", "clozeSentence": "", "clozeAnswer": "", "grammarNote": "" }], "translations": [{ "ukr": "", "expected": "" }] }`,
+                `Extract 10 meaningful key WORDS or short COLLOCATIONS (1 to 3 words max, NEVER full sentences, no gibberish or timestamps) in ${targetName} + 3 short UKR->${targetName} expression translations from the video transcript.${excludePrompt} Never use Russian. Return JSON: { "words": [{ "phrase": "", "ukr": "", "example": "", "clozeSentence": "", "clozeAnswer": "", "grammarNote": "" }], "translations": [{ "ukr": "", "expected": "" }] }`,
                 `Transcript:\n${sourceText.slice(0, 6000)}`
               );
               if (!res.words || res.words.length < 3) throw new Error('Invalid');
@@ -4073,7 +4091,7 @@
               }));
               view.video.lesson = { words: cleanedWords, translations: (res.translations || []).slice(0, 3) };
             } catch {
-              view.video.lesson = offlineExtractVideoLesson(sourceText, state.targetLang);
+              view.video.lesson = offlineExtractVideoLesson(sourceText, state.targetLang, view.video.excludedPhrases);
             } finally {
               view.video.loading = false;
               view.video.step = 1;
@@ -4093,15 +4111,32 @@
         document.querySelectorAll('[data-vstep]').forEach((el) => {
           el.onclick = () => { view.video.step = Number(el.dataset.vstep); render(); };
         });
-        document.querySelectorAll('[data-vsel]').forEach((el) => {
-          el.onchange = () => {
-            const idx = Number(el.dataset.vsel);
-            view.video.selected = view.video.selected.includes(idx)
-              ? view.video.selected.filter((x) => x !== idx)
-              : [...view.video.selected, idx];
+        document.querySelectorAll('[data-vsel-set]').forEach((el) => {
+          el.onclick = () => {
+            const [idxStr, flag] = el.dataset.vselSet.split(':');
+            const idx = Number(idxStr);
+            if (flag === '1') {
+              if (!view.video.selected.includes(idx)) view.video.selected.push(idx);
+            } else {
+              view.video.selected = view.video.selected.filter((x) => x !== idx);
+            }
             render();
           };
         });
+        const btnVselAll = document.getElementById('btn-vsel-all');
+        if (btnVselAll) {
+          btnVselAll.onclick = () => {
+            view.video.selected = (view.video.lesson?.words || []).map((_, i) => i);
+            render();
+          };
+        }
+        const btnVselNone = document.getElementById('btn-vsel-none');
+        if (btnVselNone) {
+          btnVselNone.onclick = () => {
+            view.video.selected = [];
+            render();
+          };
+        }
         document.querySelectorAll('[data-vcloze]').forEach((el) => {
           el.oninput = (e) => { view.video.clozeInputs[Number(el.dataset.vcloze)] = e.target.value; };
         });
