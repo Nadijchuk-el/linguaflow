@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -97,6 +98,7 @@
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tap-target { min-height: 44px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
@@ -114,6 +116,43 @@
       const GEMINI_MODEL = 'gemini-2.5-flash';
 
       const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+      const MICRO_TOPICS = [
+        {
+          id: 'daily_dialogues',
+          cz: 'Běžné rozhovory & život',
+          ukr: 'Побутові діалоги',
+          en: 'Everyday Dialogues',
+          promptDesc: 'natural everyday spoken dialogues, errands, neighbors, doctors, polite requests and reactions'
+        },
+        {
+          id: 'work_it',
+          cz: 'Pracovní chat / IT & Elektro',
+          ukr: 'Робочий чат / IT та техніка',
+          en: 'Work Chat / IT & Tech',
+          promptDesc: 'workplace chat, project updates, engineering/IT coordination, deadlines, troubleshooting and status reports'
+        },
+        {
+          id: 'finance_household',
+          cz: 'Finance & domácnost',
+          ukr: 'Фінанси та побут',
+          en: 'Finance & Household',
+          promptDesc: 'personal finance, banking, contracts, utility bills, budgeting, investments and household management'
+        },
+        {
+          id: 'idioms_slang',
+          cz: 'Frazeologismy & hovorový styl',
+          ukr: 'Фразеологізми та сленг',
+          en: 'Idioms & Colloquial Slang',
+          promptDesc: 'vivid native idioms, phrasal expressions, conversational fillers and modern colloquial slang'
+        }
+      ];
+
+      const SPEECH_STYLES = [
+        { id: 'informal', cz: '💬 Hovorový / neformální', ukr: '💬 Розмовний / неформальний', en: '💬 Colloquial / Informal' },
+        { id: 'neutral', cz: '⚖️ Běžný neutrální', ukr: '⚖️ Нейтральний повсякденний', en: '⚖️ Everyday Neutral' },
+        { id: 'formal', cz: '🎩 Pracovní / formální', ukr: '🎩 Діловий / офіційний', en: '🎩 Business / Formal' }
+      ];
 
       const CEFR_DESCRIPTORS = {
         cz: {
@@ -367,7 +406,7 @@
               reqs: [
                 'Володієш непрямими питаннями, модальною дедукцією в минулому (must have been) і точними колокаціями.',
                 'Вільно презентуєш технічні зміни (P&ID, cable sizing, control cabinet) і вчасно повідомляєш про ризики.',
-                'Розумієш фахові відео, інвестиційні аналізи (P&ID, TER, diversification) та дискусії.'
+                'Розумієш фахові відео, інвестиційні аналізи (P/E ratio, TER, diversification) та дискусії.'
               ]
             },
             en: {
@@ -525,22 +564,30 @@
           aiAutoFillBtn: 'Doplnit s AI',
           acceptCardBtn: '✓ Přijmout a uložit',
           rejectCardBtn: '✕ Odmítnout',
-          duplicateWarning: 'Toto slovo/výraz už máš ve slovníku — nebude znovu nabízeno ke studiu.',
-          rejectedToast: 'Slovo odmítnuto a neuloženo.',
+          duplicateWarning: 'Toto slovo/výraz (nebo jeho kořen) už je v registru — nebude znovu nabízeno.',
+          rejectedToast: 'Slovo označeno jako známé / přeskočeno.',
           discoverAcceptBtn: '✓ Přijmout do slovníku',
-          discoverRejectBtn: '✕ Odmítnout (nechci)',
+          discoverRejectBtn: '✕ Už znám / Přeskočit',
           saveCardBtn: 'Uložit do SRS',
           cancelBtn: 'Zrušit',
           discoverTitle: 'Průzkum nových slov a výrazů (i+1)',
           discoverBtn: 'Objevovat nová slova',
           dailyNewGoal: 'Denní cíl nových slov',
           goalReachedContinue: 'Denní cíl 5/5 splněn! Můžeš pokračovat neomezeně dál.',
-          discoverPrompt: 'Vyber správný ukrajinský překlad (nebo klikni Nevím / Odmítnout):',
+          discoverPrompt: 'Vyber správný ukrajinský překlad (nebo označ Už znám / Přeskočit):',
           dontKnowBtn: 'Nevím / Не знаю',
           nextNewWordBtn: 'Další nové slovo →',
           regFormal: '🎩 Formální',
           regInformal: '💬 Neformální',
           regNeutral: '⚖️ Neutrální',
+          microTopicLabel: 'Mikrotéma',
+          speechStyleLabel: 'Styl řeči',
+          queueBadgeLabel: 'Fronta AI',
+          seenRegistryLabel: 'V registru',
+          clipboardExtractTitle: 'Mobilní extraktor z reálného textu (1 klepnutí)',
+          pasteClipboardBtn: '📋 Vložit text ze schránky',
+          extractFromTextBtn: '🔍 Najít nová slova v textu',
+          textExtractorPlaceholder: 'Vlož úryvek článku, knihy nebo titulků — skript automaticky vyřadí známá a jednokmenná slova...',
           videoLabBtn: 'Video Lab',
           roleplayBtn: 'AI Roleplay',
           ytUrlLabel: 'Odkaz na YouTube video',
@@ -658,22 +705,30 @@
           aiAutoFillBtn: 'Доповнити з AI',
           acceptCardBtn: '✓ Прийняти та зберегти',
           rejectCardBtn: '✕ Відхилити',
-          duplicateWarning: 'Це слово/вираз уже є у словнику — воно більше не пропонуватиметься для вивчення.',
-          rejectedToast: 'Слово відхилено і не збережено.',
+          duplicateWarning: 'Це слово/вираз (або його корінь) уже є в реєстрі — воно більше не пропонуватиметься.',
+          rejectedToast: 'Позначено як «Вже знаю / Пропустити».',
           discoverAcceptBtn: '✓ Прийняти до словника',
-          discoverRejectBtn: '✕ Відхилити (не хочу)',
+          discoverRejectBtn: '✕ Вже знаю / Пропустити',
           saveCardBtn: 'Зберегти в SRS',
           cancelBtn: 'Скасувати',
           discoverTitle: 'Дослідження нових слів і виразів (i+1)',
           discoverBtn: 'Відкривати нові слова',
           dailyNewGoal: 'Денна ціль нових слів',
           goalReachedContinue: 'Денну ціль 5/5 виконано! Можеш продовжувати без обмежень.',
-          discoverPrompt: 'Обери правильний український переклад (або натисни Не знаю / Відхилити):',
+          discoverPrompt: 'Обери правильний український переклад (або натисни Вже знаю / Пропустити):',
           dontKnowBtn: 'Не знаю / Nevím',
           nextNewWordBtn: 'Наступне нове слово →',
           regFormal: '🎩 Офіційне',
           regInformal: '💬 Розмовне',
           regNeutral: '⚖️ Нейтральне',
+          microTopicLabel: 'Мікротема',
+          speechStyleLabel: 'Стиль мовлення',
+          queueBadgeLabel: 'Черга AI',
+          seenRegistryLabel: 'У реєстрі',
+          clipboardExtractTitle: 'Мобільний екстрактор із реального тексту (1 дотик)',
+          pasteClipboardBtn: '📋 Вставити текст із буфера обміну',
+          extractFromTextBtn: '🔍 Знайти нові слова в тексті',
+          textExtractorPlaceholder: 'Встав уривок зі статті, книги чи субтитрів — скрипт автоматично видалить уже відомі та спільнокореневі слова...',
           videoLabBtn: 'Відео Lab',
           roleplayBtn: 'AI Діалог',
           ytUrlLabel: 'Посилання на YouTube-відео',
@@ -791,22 +846,30 @@
           aiAutoFillBtn: 'Auto-Fill with AI',
           acceptCardBtn: '✓ Accept & Save',
           rejectCardBtn: '✕ Reject',
-          duplicateWarning: 'This word/expression is already in your dictionary — it will not be offered again.',
-          rejectedToast: 'Word rejected and discarded.',
+          duplicateWarning: 'This word/expression (or its root) is already in your registry — it will not be offered again.',
+          rejectedToast: 'Marked as Known / Skipped.',
           discoverAcceptBtn: '✓ Accept into Dictionary',
-          discoverRejectBtn: '✕ Reject (Skip)',
+          discoverRejectBtn: '✕ Already Know / Skip',
           saveCardBtn: 'Save to SRS',
           cancelBtn: 'Cancel',
           discoverTitle: 'Discover New Words & Expressions (i+1)',
           discoverBtn: 'Discover New Words',
           dailyNewGoal: 'Daily new words goal',
           goalReachedContinue: 'Daily goal 5/5 reached! Keep exploring with no limit.',
-          discoverPrompt: 'Choose the correct Ukrainian translation (or tap Don’t know / Reject):',
+          discoverPrompt: 'Choose the correct Ukrainian translation (or tap Already Know / Skip):',
           dontKnowBtn: 'Don’t know / Не знаю',
           nextNewWordBtn: 'Next New Word →',
           regFormal: '🎩 Formal',
           regInformal: '💬 Informal',
           regNeutral: '⚖️ Neutral',
+          microTopicLabel: 'Micro-topic',
+          speechStyleLabel: 'Speech Style',
+          queueBadgeLabel: 'AI Queue',
+          seenRegistryLabel: 'In Registry',
+          clipboardExtractTitle: 'Mobile Real-Text Extractor (1-Tap)',
+          pasteClipboardBtn: '📋 Paste from Clipboard',
+          extractFromTextBtn: '🔍 Find New Words in Text',
+          textExtractorPlaceholder: 'Paste an article excerpt, book page, or captions — known & same-root words are filtered out automatically...',
           videoLabBtn: 'Video Lab',
           roleplayBtn: 'AI Roleplay',
           ytUrlLabel: 'YouTube Video Link',
@@ -881,32 +944,35 @@
 
       const DISCOVERY_POOL = [
         // CZECH DISCOVERY POOL (A2 -> C2, strictly words & collocations)
-        { id: 'disc-cz-1', lang: 'cz', category: 'work', level: 'B1', register: 'formal', phrase: 'vzít v úvahu', ukr: 'взяти до уваги', distractors: ['відкласти на потім', 'скасувати зустріч'], example: 'Při návrhu rozvaděče musíme vzít v úvahu rezervu prostoru.', grammarNote: 'Formální vazba: vzít v úvahu co (4. pád: rezervu, připomínky).' },
-        { id: 'disc-cz-2', lang: 'cz', category: 'work', level: 'B2', register: 'formal', phrase: 'v souladu s normou', ukr: 'відповідно до стандарту / норми', distractors: ['всупереч правилам', 'за власним бажанням'], example: 'Zapojení musí být provedeno v souladu s platnou normou ČSN.', grammarNote: 'Formální předložka „v souladu s“ + 7. pád (s normou, se smlouvou).' },
-        { id: 'disc-cz-3', lang: 'cz', category: 'work', level: 'B1', register: 'informal', phrase: 'dát vědět', ukr: 'дати знати / повідомити', distractors: ['забути про домовленість', 'відмовитися від роботи'], example: 'Až dorazí podklady od dodavatele, hned mi dej vědět.', grammarNote: 'Běžná neformální i pracovní fráze: dát vědět komu (3. pád).' },
-        { id: 'disc-cz-4', lang: 'cz', category: 'work', level: 'C1', register: 'formal', phrase: 'vyvstává otázka', ukr: 'постає питання / виникає запитання', distractors: ['відповідь уже відома', 'тема закрита'], example: 'V této fázi projektu vyvstává otázka kompatibility snímačů.', grammarNote: 'Knižní / formální obrat pro jednání a technické zprávy.' },
-        { id: 'disc-cz-5', lang: 'cz', category: 'family', level: 'A2', register: 'informal', phrase: 'vyzvednout ze školky', ukr: 'забрати з садочка', distractors: ['відвести до лікаря', 'записати на гурток'], example: 'Dnes musím vyzvednout dceru ze školky už ve tři hodiny.', grammarNote: 'Vyzvednout koho (4. pád) Z čeho (2. pád: ze školky).' },
-        { id: 'disc-cz-6', lang: 'cz', category: 'family', level: 'B1', register: 'formal', phrase: 'uplatnit reklamaci', ukr: 'подати рекламацію / претензію', distractors: ['оплатити рахунок наперед', 'продовжити договір'], example: 'U dodavatele energií můžeme uplatnit reklamaci vyúčtování.', grammarNote: 'Formální úřední a smluvní vazba (4. pád: tu reklamaci).' },
-        { id: 'disc-cz-7', lang: 'cz', category: 'family', level: 'B2', register: 'formal', phrase: 'předávací protokol', ukr: 'акт приймання-передачі', distractors: ['рахунок-фактура', 'довіреність на пошту'], example: 'Při předání bytu nájemníkovi vždy sepíšeme předávací protokol.', grammarNote: 'Ten protokol (mužský neživ., vzor hrad) → 4. pád protokol.' },
-        { id: 'disc-cz-8', lang: 'cz', category: 'traps', level: 'B1', register: 'neutral', phrase: 'záleží na situaci', ukr: 'залежить від ситуації', distractors: ['не має значення', 'вирішено остаточно'], example: 'Záleží na konkrétní situaci a dostupnosti komponentů.', grammarNote: 'PAST UKR→CZ: v UKR „залежить від“, ale v CZ vždy záleží NA + 6. pád (ne „od“).' },
-        { id: 'disc-cz-9', lang: 'cz', category: 'traps', level: 'B2', register: 'neutral', phrase: 'týkat se něčeho', ukr: 'стосуватися чогось', distractors: ['уникати чогось', 'погоджуватися з чимось'], example: 'Tato změna se týká pouze revize schématu P&ID.', grammarNote: 'Sloveso „týkat se“ se pojí s 2. pádem (čeho? revize, smlouvy).' },
-        { id: 'disc-cz-10', lang: 'cz', category: 'traps', level: 'B1', register: 'informal', phrase: 'mít zpoždění', ukr: 'спізнюватися / мати затримку', distractors: ['прийти заздалегідь', 'скасувати поїздку'], example: 'Omlouvám se, vlak má deset minut zpoždění.', grammarNote: 'To zpoždění (střední rod, vzor stavení) — nikoli „zpožděnka“.' },
-        { id: 'disc-cz-11', lang: 'cz', category: 'finance', level: 'B2', register: 'formal', phrase: 'složené úročení', ukr: 'складні відсотки (капіталізація)', distractors: ['інфляційний податок', 'комісія за переказ'], example: 'Díky složenému úročení roste hodnota portfolia exponenciálně.', grammarNote: 'To úročení (střední rod, vzor stavení).' },
-        { id: 'disc-cz-12', lang: 'cz', category: 'finance', level: 'C1', register: 'formal', phrase: 'diverzifikovat riziko', ukr: 'диверсифікувати ризик', distractors: ['вкласти все в одну акцію', 'зафіксувати збиток'], example: 'Globální fondy umožňují efektivně diverzifikovat riziko.', grammarNote: 'Měkké příslovce „efektivně“ + infinitiv „diverzifikovat“.' },
-        { id: 'disc-cz-13', lang: 'cz', category: 'home', level: 'A2', register: 'informal', phrase: 'dát si něco dobrého', ukr: 'з’їсти / випити щось смачненьке', distractors: ['приготувати обід на завтра', 'піти на закупи'], example: 'Po práci si zajdeme do kavárny dát si něco dobrého.', grammarNote: 'Běžná neformální vazba „dát si“ (objednat si jídlo nebo pití).' },
-        { id: 'disc-cz-14', lang: 'cz', category: 'home', level: 'B1', register: 'informal', phrase: 'uplést vzorek', ukr: 'зв’язати зразок (в’язання)', distractors: ['розпустити светр', 'купити нову пряжу'], example: 'Před začátkem svetru je lepší uplést zkušební vzorek.', grammarNote: 'Dokonavý vid: plést (nedok.) → uplést (dok.).' },
+        { id: 'disc-cz-1', lang: 'cz', category: 'work', microTopic: 'work_it', level: 'B1', register: 'formal', phrase: 'vzít v úvahu', ukr: 'взяти до уваги', distractors: ['відкласти на потім', 'скасувати зустріч'], example: 'Při návrhu rozvaděče musíme vzít v úvahu rezervu prostoru.', grammarNote: 'Formální vazba: vzít v úvahu co (4. pád: rezervu, připomínky).' },
+        { id: 'disc-cz-2', lang: 'cz', category: 'work', microTopic: 'work_it', level: 'B2', register: 'formal', phrase: 'v souladu s normou', ukr: 'відповідно до стандарту / норми', distractors: ['всупереч правилам', 'за власним бажанням'], example: 'Zapojení musí být provedeno v souladu s platnou normou ČSN.', grammarNote: 'Formální předložka „v souladu s“ + 7. pád (s normou, se smlouvou).' },
+        { id: 'disc-cz-3', lang: 'cz', category: 'work', microTopic: 'daily_dialogues', level: 'B1', register: 'informal', phrase: 'dát vědět', ukr: 'дати знати / повідомити', distractors: ['забути про домовленість', 'відмовитися від роботи'], example: 'Až dorazí podklady od dodavatele, hned mi dej vědět.', grammarNote: 'Běžná neformální i pracovní fráze: dát vědět komu (3. pád).' },
+        { id: 'disc-cz-4', lang: 'cz', category: 'work', microTopic: 'work_it', level: 'C1', register: 'formal', phrase: 'vyvstává otázka', ukr: 'постає питання / виникає запитання', distractors: ['відповідь уже відома', 'тема закрита'], example: 'V této fázi projektu vyvstává otázka kompatibility snímačů.', grammarNote: 'Knižní / formální obrat pro jednání a technické zprávy.' },
+        { id: 'disc-cz-5', lang: 'cz', category: 'family', microTopic: 'daily_dialogues', level: 'A2', register: 'informal', phrase: 'vyzvednout ze školky', ukr: 'забрати з садочка', distractors: ['відвести до лікаря', 'записати на гурток'], example: 'Dnes musím vyzvednout dceru ze školky už ve tři hodiny.', grammarNote: 'Vyzvednout koho (4. pád) Z čeho (2. pád: ze školky).' },
+        { id: 'disc-cz-6', lang: 'cz', category: 'family', microTopic: 'finance_household', level: 'B1', register: 'formal', phrase: 'uplatnit reklamaci', ukr: 'подати рекламацію / претензію', distractors: ['оплатити рахунок наперед', 'продовжити договір'], example: 'U dodavatele energií můžeme uplatnit reklamaci vyúčtování.', grammarNote: 'Formální úřední a smluvní vazba (4. pád: tu reklamaci).' },
+        { id: 'disc-cz-7', lang: 'cz', category: 'family', microTopic: 'finance_household', level: 'B2', register: 'formal', phrase: 'předávací protokol', ukr: 'акт приймання-передачі', distractors: ['рахунок-фактура', 'довіреність на пошту'], example: 'Při předání bytu nájemníkovi vždy sepíšeme předávací protokol.', grammarNote: 'Ten protokol (mužský neživ., vzor hrad) → 4. pád protokol.' },
+        { id: 'disc-cz-8', lang: 'cz', category: 'traps', microTopic: 'daily_dialogues', level: 'B1', register: 'neutral', phrase: 'záleží na situaci', ukr: 'залежить від ситуації', distractors: ['не має значення', 'вирішено остаточно'], example: 'Záleží na konkrétní situaci a dostupnosti komponentů.', grammarNote: 'PAST UKR→CZ: v UKR „залежить від“, ale v CZ vždy záleží NA + 6. pád (ne „od“).' },
+        { id: 'disc-cz-9', lang: 'cz', category: 'traps', microTopic: 'work_it', level: 'B2', register: 'neutral', phrase: 'týkat se něčeho', ukr: 'стосуватися чогось', distractors: ['уникати чогось', 'погоджуватися з чимось'], example: 'Tato změna se týká pouze revize schématu P&ID.', grammarNote: 'Sloveso „týkat se“ se pojí s 2. pádem (čeho? revize, smlouvy).' },
+        { id: 'disc-cz-10', lang: 'cz', category: 'traps', microTopic: 'daily_dialogues', level: 'B1', register: 'informal', phrase: 'mít zpoždění', ukr: 'спізнюватися / мати затримку', distractors: ['прийти заздалегідь', 'скасувати поїздку'], example: 'Omlouvám se, vlak má deset minut zpoždění.', grammarNote: 'To zpoždění (střední rod, vzor stavení) — nikoli „zpožděnka“.' },
+        { id: 'disc-cz-11', lang: 'cz', category: 'finance', microTopic: 'finance_household', level: 'B2', register: 'formal', phrase: 'složené úročení', ukr: 'складні відсотки (капіталізація)', distractors: ['інфляційний податок', 'комісія за переказ'], example: 'Díky složenému úročení roste hodnota portfolia exponenciálně.', grammarNote: 'To úročení (střední rod, vzor stavení).' },
+        { id: 'disc-cz-12', lang: 'cz', category: 'finance', microTopic: 'finance_household', level: 'C1', register: 'formal', phrase: 'diverzifikovat riziko', ukr: 'диверсифікувати ризик', distractors: ['вкласти все в одну акцію', 'зафіксувати збиток'], example: 'Globální fondy umožňují efektivně diverzifikovat riziko.', grammarNote: 'Měkké příslovce „efektivně“ + infinitiv „diverzifikovat“.' },
+        { id: 'disc-cz-13', lang: 'cz', category: 'home', microTopic: 'daily_dialogues', level: 'A2', register: 'informal', phrase: 'dát si něco dobrého', ukr: 'з’їсти / випити щось смачненьке', distractors: ['приготувати обід на завтра', 'піти на закупи'], example: 'Po práci si zajdeme do kavárny dát si něco dobrého.', grammarNote: 'Běžná neformální vazba „dát si“ (objednat si jídlo nebo pití).' },
+        { id: 'disc-cz-14', lang: 'cz', category: 'home', microTopic: 'idioms_slang', level: 'B1', register: 'informal', phrase: 'mít v tom jasno', ukr: 'чітко розуміти ситуацію / не мати сумнівів', distractors: ['заплутатися в деталях', 'відкласти рішення'], example: 'Po dnešní schůzce už v tom mám naprosto jasno.', grammarNote: 'Hovorový frazeologismus: mít v něčem jasno.' },
+        { id: 'disc-cz-15', lang: 'cz', category: 'work', microTopic: 'idioms_slang', level: 'B2', register: 'informal', phrase: 'hodit to do placu', ukr: 'винести ідею на обговорення', distractors: ['приховати інформацію', 'завершити проєкт'], example: 'Zkus ten návrh hodit do placu na ranní poradě.', grammarNote: 'Hovorový obrat v pracovním kolektivu.' },
+        { id: 'disc-cz-16', lang: 'cz', category: 'finance', microTopic: 'finance_household', level: 'B1', register: 'neutral', phrase: 'trvalý příkaz', ukr: 'постійне платіжне доручення (автоплатіж)', distractors: ['одноразовий переказ', 'кредитний ліміт'], example: 'Na nájem a energie mám nastavený trvalý příkaz.', grammarNote: 'Bankovní pojem: nastavit / zrušit trvalý příkaz.' },
 
         // ENGLISH DISCOVERY POOL (A2 -> C2, strictly words & collocations)
-        { id: 'disc-en-1', lang: 'en', category: 'work', level: 'B1', register: 'formal', phrase: 'proceed with installation', ukr: 'продовжити монтаж / встановлення', distractors: ['postpone the shipment', 'cancel the inspection'], example: 'Once approved, the team can proceed with installation.', grammarNote: 'Formal workplace verb + preposition WITH: "proceed with [noun]".' },
-        { id: 'disc-en-2', lang: 'en', category: 'work', level: 'B2', register: 'formal', phrase: 'pending confirmation', ukr: 'в очікуванні підтвердження', distractors: ['already signed off', 'rejected by quality control'], example: 'The final cable list is ready, pending confirmation.', grammarNote: 'Formal status phrasing used in engineering schedules and emails.' },
-        { id: 'disc-en-3', lang: 'en', category: 'work', level: 'B1', register: 'informal', phrase: 'touch base', ukr: 'коротко зв’язатися / звірити статус', distractors: ['start from scratch', 'close the project'], example: 'Let’s touch base tomorrow morning to review the P&ID comments.', grammarNote: 'Common informal workplace idiom for a brief check-in.' },
-        { id: 'disc-en-4', lang: 'en', category: 'work', level: 'C1', register: 'formal', phrase: 'mitigate the risk', ukr: 'пом’якшити / мінімізувати ризик', distractors: ['ignore the warning', 'increase project scope'], example: 'Ordering long-lead sensors early helps mitigate the risk of delays.', grammarNote: 'Formal verb /ˈmɪtɪɡeɪt/ — common in project management.' },
-        { id: 'disc-en-5', lang: 'en', category: 'finance', level: 'B2', register: 'formal', phrase: 'rebalance a portfolio', ukr: 'ребалансувати інвестиційний портфель', distractors: ['withdraw all savings', 'pay capital gains tax'], example: 'Many investors rebalance their portfolio once a year.', grammarNote: 'Finance verb: restore target asset allocation.' },
-        { id: 'disc-en-6', lang: 'en', category: 'finance', level: 'C1', register: 'formal', phrase: 'intrinsic value', ukr: 'внутрішня (справедлива) вартість', distractors: ['daily trading volume', 'bank transfer fee'], example: 'Value investors compare the stock price against its intrinsic value.', grammarNote: 'Pronunciation: /ɪnˈtrɪnzɪk ˈvæljuː/.' },
-        { id: 'disc-en-7', lang: 'en', category: 'family', level: 'B1', register: 'neutral', phrase: 'book an appointment', ukr: 'записатися на прийом', distractors: ['pick up a prescription', 'cancel health insurance'], example: 'I need to book an appointment with our pediatrician for Friday.', grammarNote: 'Collocation: "book / schedule an appointment" (NOT "make a visit").' },
-        { id: 'disc-en-8', lang: 'en', category: 'family', level: 'B2', register: 'formal', phrase: 'lease renewal terms', ukr: 'умови продовження договору оренди', distractors: ['utility meter reading', 'security deposit refund'], example: 'We discussed the lease renewal terms with the landlord yesterday.', grammarNote: 'Formal housing noun compound.' },
-        { id: 'disc-en-9', lang: 'en', category: 'home', level: 'B1', register: 'informal', phrase: 'whip up a meal', ukr: 'швидко приготувати їжу', distractors: ['order takeout food', 'clean the kitchen'], example: 'I can whip up a quick pasta dish in fifteen minutes.', grammarNote: 'Informal phrasal verb: prepare food quickly and easily.' },
-        { id: 'disc-en-10', lang: 'en', category: 'home', level: 'B2', register: 'informal', phrase: 'frog a project', ukr: 'розпустити в’язання (через помилку)', distractors: ['weave in the ends', 'block a finished sweater'], example: 'I spotted a dropped stitch three rows down and had to frog it.', grammarNote: 'Informal crafting slang ("rip it, rip it" → frog).' }
+        { id: 'disc-en-1', lang: 'en', category: 'work', microTopic: 'work_it', level: 'B1', register: 'formal', phrase: 'proceed with installation', ukr: 'продовжити монтаж / встановлення', distractors: ['postpone the shipment', 'cancel the inspection'], example: 'Once approved, the team can proceed with installation.', grammarNote: 'Formal workplace verb + preposition WITH: "proceed with [noun]".' },
+        { id: 'disc-en-2', lang: 'en', category: 'work', microTopic: 'work_it', level: 'B2', register: 'formal', phrase: 'pending confirmation', ukr: 'в очікуванні підтвердження', distractors: ['already signed off', 'rejected by quality control'], example: 'The final cable list is ready, pending confirmation.', grammarNote: 'Formal status phrasing used in engineering schedules and emails.' },
+        { id: 'disc-en-3', lang: 'en', category: 'work', microTopic: 'idioms_slang', level: 'B1', register: 'informal', phrase: 'touch base', ukr: 'коротко зв’язатися / звірити статус', distractors: ['start from scratch', 'close the project'], example: 'Let’s touch base tomorrow morning to review the P&ID comments.', grammarNote: 'Common informal workplace idiom for a brief check-in.' },
+        { id: 'disc-en-4', lang: 'en', category: 'work', microTopic: 'work_it', level: 'C1', register: 'formal', phrase: 'mitigate the risk', ukr: 'пом’якшити / мінімізувати ризик', distractors: ['ignore the warning', 'increase project scope'], example: 'Ordering long-lead sensors early helps mitigate the risk of delays.', grammarNote: 'Formal verb /ˈmɪtɪɡeɪt/ — common in project management.' },
+        { id: 'disc-en-5', lang: 'en', category: 'finance', microTopic: 'finance_household', level: 'B2', register: 'formal', phrase: 'rebalance a portfolio', ukr: 'ребалансувати інвестиційний портфель', distractors: ['withdraw all savings', 'pay capital gains tax'], example: 'Many investors rebalance their portfolio once a year.', grammarNote: 'Finance verb: restore target asset allocation.' },
+        { id: 'disc-en-6', lang: 'en', category: 'finance', microTopic: 'finance_household', level: 'C1', register: 'formal', phrase: 'intrinsic value', ukr: 'внутрішня (справедлива) вартість', distractors: ['daily trading volume', 'bank transfer fee'], example: 'Value investors compare the stock price against its intrinsic value.', grammarNote: 'Pronunciation: /ɪnˈtrɪnzɪk ˈvæljuː/.' },
+        { id: 'disc-en-7', lang: 'en', category: 'family', microTopic: 'daily_dialogues', level: 'B1', register: 'neutral', phrase: 'book an appointment', ukr: 'записатися на прийом', distractors: ['pick up a prescription', 'cancel health insurance'], example: 'I need to book an appointment with our pediatrician for Friday.', grammarNote: 'Collocation: "book / schedule an appointment" (NOT "make a visit").' },
+        { id: 'disc-en-8', lang: 'en', category: 'family', microTopic: 'finance_household', level: 'B2', register: 'formal', phrase: 'lease renewal terms', ukr: 'умови продовження договору оренди', distractors: ['utility meter reading', 'security deposit refund'], example: 'We discussed the lease renewal terms with the landlord yesterday.', grammarNote: 'Formal housing noun compound.' },
+        { id: 'disc-en-9', lang: 'en', category: 'home', microTopic: 'daily_dialogues', level: 'B1', register: 'informal', phrase: 'whip up a meal', ukr: 'швидко приготувати їжу', distractors: ['order takeout food', 'clean the kitchen'], example: 'I can whip up a quick pasta dish in fifteen minutes.', grammarNote: 'Informal phrasal verb: prepare food quickly and easily.' },
+        { id: 'disc-en-10', lang: 'en', category: 'home', microTopic: 'idioms_slang', level: 'B2', register: 'informal', phrase: 'call it a day', ukr: 'закінчити роботу на сьогодні', distractors: ['work overtime all night', 'postpone until next year'], example: 'We have verified all schematics — let’s call it a day.', grammarNote: 'Everyday colloquial idiom for stopping work.' },
+        { id: 'disc-en-11', lang: 'en', category: 'work', microTopic: 'idioms_slang', level: 'B2', register: 'informal', phrase: 'on the same page', ukr: 'на одній хвилі / однаково розуміти ситуацію', distractors: ['completely disagree', 'start over from zero'], example: 'Let’s have a quick sync to make sure everyone is on the same page.', grammarNote: 'Idiomatic expression used in daily team communication.' }
       ];
 
       const INITIAL_CARDS = [
@@ -997,9 +1063,7 @@
         }
       };
 
-      // Programmatically assembled 100-question bank for Czech (A1 to C2)
       const CZ_CORE_QUESTIONS = [
-        // A1 (16 tasks)
         { id: 'cz1', level: 'A1', area: 'Sloveso být', type: 'mcq', prompt: 'Já ___ z Ukrajiny, ale teď bydlím v Praze.', options: ['jsem', 'jsi', 'je', 'jsme'], answer: 'jsem', rule: '1. osoba jednotného čísla: já jsem.' },
         { id: 'cz2', level: 'A1', area: 'Základní rody', type: 'mcq', prompt: 'To je ___ nový byt v centru.', options: ['můj', 'moje', 'mé', 'mého'], answer: 'můj', rule: 'Ten byt (mužský neživ.) → můj byt.' },
         { id: 'cz3', level: 'A1', area: 'Základní slovesa', type: 'mcq', prompt: 'Každé ráno ___ kávu bez cukru.', options: ['piju', 'piješ', 'pijeme', 'pijí'], answer: 'piju', rule: '1. osoba: já piju / piji.' },
@@ -1016,8 +1080,6 @@
         { id: 'cz14', level: 'A1', area: 'Čas', type: 'mcq', prompt: 'Vlak odjíždí ___ osm hodin.', options: ['v', 'na', 'o', 'do'], answer: 'v', rule: 'Přesný čas: v osm hodin, ve tři hodiny.' },
         { id: 'cz15', level: 'A1', area: 'Rod střední', type: 'mcq', prompt: 'To je ___ nové auto.', options: ['naše', 'náš', 'naši', 'našeho'], answer: 'naše', rule: 'To auto (střední rod) → naše auto.' },
         { id: 'cz16', level: 'A1', area: 'Základní slovosled', type: 'cloze', prompt: 'Dnes ___ (být) hezké počasí.', answer: 'je', rule: '3. osoba j. č.: dnes je hezké počasí.' },
-
-        // A2 (18 tasks)
         { id: 'cz17', level: 'A2', area: 'Rod podstatných jmen', type: 'mcq', prompt: 'Chci si definovat ___ vstupní úroveň češtiny.', options: ['můj', 'svou', 'své', 'mého'], answer: 'svou', rule: 'Ta úroveň (ženský rod, vzor píseň) → svou úroveň.' },
         { id: 'cz18', level: 'A2', area: '4. pád ženského rodu', type: 'mcq', prompt: 'Plánuji vytvořit novou ___ pro učení.', options: ['aplikace', 'aplikaci', 'aplikací', 'aplikacím'], answer: 'aplikaci', rule: 'Vytvořit koho/co (4. pád) → tu aplikaci.' },
         { id: 'cz19', level: 'A2', area: 'Předložky s / z', type: 'mcq', prompt: 'Na základě chatů ___ tebou jsem upravila plán.', options: ['z', 's', 'od', 'se'], answer: 's', rule: 'S kým, s čím (7. pád) = předložka S.' },
@@ -1036,8 +1098,6 @@
         { id: 'cz32', level: 'A2', area: 'Předložka pro', type: 'mcq', prompt: 'Koupila jsem nové jehlice ___ pletení svetru.', options: ['pro', 'k', 'za', 'od'], answer: 'pro', rule: 'Předložka „pro“ + 4. pád (pro pletení).' },
         { id: 'cz33', level: 'A2', area: 'Minulý čas plurál', type: 'cloze', prompt: 'Včera jsme ___ (zkontrolovat) všechny kabely.', answer: 'zkontrolovali', rule: 'Minulý čas 1. os. mn. č.: zkontrolovali jsme.' },
         { id: 'cz34', level: 'A2', area: 'Zájmeno svůj', type: 'mcq', prompt: 'Každý den procvičuji ___ slovní zásobu.', options: ['svou', 'moji', 'tvou', 'její'], answer: 'svou', rule: 'Podmět „já“ vlastní předmět → přivlastňovací zájmeno svůj/svou.' },
-
-        // B1 (18 tasks)
         { id: 'cz35', level: 'B1', area: 'Spojka aby', type: 'mcq', prompt: 'Chci, ___ se můj progres ukládal automaticky.', options: ['že by', 'že bych', 'aby', 'abych'], answer: 'aby', rule: 'UKR „щоб“ = CZ spojka ABY (podmět progres → 3. os. aby).' },
         { id: 'cz36', level: 'B1', area: 'Skloňování slova video', type: 'mcq', prompt: 'AI vybere 10 slov na základě ___.', options: ['video', 'videa', 'videu', 'videem'], answer: 'videa', rule: 'Slovo video se skloňuje podle vzoru město: 2. pád videa.' },
         { id: 'cz37', level: 'B1', area: 'Podmiňovací způsob', type: 'mcq', prompt: 'Jak ___ vylepšil toto schéma rozvaděče?', options: ['bych', 'bys', 'by', 'byste ty'], answer: 'bys', rule: 'Ve 2. osobě j. č. (ty) je vždy tvar BYS.' },
@@ -1056,8 +1116,6 @@
         { id: 'cz50', level: 'B1', area: 'Podmiňovací způsob 1. os.', type: 'mcq', prompt: 'Ráda ___ si objednala dceru na kontrolu.', options: ['bych', 'bys', 'by', 'by jsme'], answer: 'bych', rule: '1. osoba j. č.: ráda bych.' },
         { id: 'cz51', level: 'B1', area: 'Vid sloves', type: 'mcq', prompt: 'Před pletením svetru je dobré ___ zkušební vzorek.', options: ['uplést', 'plést', 'pletla', 'uplétá'], answer: 'uplést', rule: 'Dokonavý infinitiv pro dokončený výsledek: uplést.' },
         { id: 'cz52', level: 'B1', area: 'Vzor stavení', type: 'mcq', prompt: 'Přišlo roční ___ služeb od SVJ.', options: ['vyúčtování', 'vyúčtováním', 'vyúčtováni', 'vyúčtovánu'], answer: 'vyúčtování', rule: 'To vyúčtování (střední rod, vzor stavení).' },
-
-        // B2 (18 tasks)
         { id: 'cz53', level: 'B2', area: 'Trpný rod a 7. pád', type: 'mcq', prompt: 'Tato metoda byla vědecky prokázána ___.', options: ['od vědců', 'vědci', 's vědci', 'pro vědce'], answer: 'vědci', rule: 'Původce děje v trpném rodě vyjadřujeme 7. pádem bez předložky (kým? vědci).' },
         { id: 'cz54', level: 'B2', area: 'Vztažná zájmena', type: 'mcq', prompt: 'Přidám odkaz na video, ___ AI vytvoří cvičení.', options: ['kde', 'ze kterého', 'kterého', 'od kde'], answer: 'ze kterého', rule: 'Na konkrétní věc odkazujeme zájmenem „který“ ve správném pádu, ne „kde“.' },
         { id: 'cz55', level: 'B2', area: 'Číslovky a 7. pád', type: 'mcq', prompt: 'Je to vývojář s třiceti ___ zkušeností.', options: ['roků', 'let', 'lety', 'roky'], answer: 'lety', rule: 'Předložka S + 7. pád → s třiceti lety.' },
@@ -1076,8 +1134,6 @@
         { id: 'cz68', level: 'B2', area: '3. pád množného čísla', type: 'mcq', prompt: 'Odeslali jsme specifikaci všem ___.', options: ['dodavatelům', 'dodavatelů', 'dodavateli', 'dodavatele'], answer: 'dodavatelům', rule: 'Komu/čemu (3. pád mn. č.): dodavatelům.' },
         { id: 'cz69', level: 'B2', area: 'Zájmeno týž / tentýž', type: 'cloze', prompt: 'Používáme ___ (stejný) postup jako u minulé zakázky.', answer: 'stejný', rule: 'Ten postup → stejný postup.' },
         { id: 'cz70', level: 'B2', area: 'Vid (nedok. vs dok.)', type: 'mcq', prompt: 'Celé dopoledne jsem ___ revizní zprávu, ale ještě není hotová.', options: ['psala', 'napsala', 'napíšu', 'psát'], answer: 'psala', rule: 'Nedokončený děj v minulosti vyžaduje nedokonavé sloveso „psala“.' },
-
-        // C1 (16 tasks)
         { id: 'cz71', level: 'C1', area: 'Slovesný vid', type: 'mcq', prompt: 'Pokud podklady nedorazí, budeme nuceni termín ___.', options: ['posouvat', 'posunout', 'posuneme', 'být posunut'], answer: 'posunout', rule: 'Jednorázová akce po „být nucen“ vyžaduje dokonavý infinitiv.' },
         { id: 'cz72', level: 'C1', area: 'Překlad s abychom', type: 'open', prompt: 'Přelož z UKR do CZ: „Напишу тобі завтра, щоб ми змогли перевірити документацію.“', expected: 'Napíšu ti zítra, abychom mohli zkontrolovat dokumentaci.', keywords: ['zítra', 'abychom', 'zkontrolovat', 'dokumentaci'], rule: 'Spojka abychom + 4. pád dokumentaci.' },
         { id: 'cz73', level: 'C1', area: 'Knižní / formální obraty', type: 'mcq', prompt: 'V této fázi projektu ___ otázka elektromagnetické kompatibility.', options: ['vyvstává', 'vznikne', 'dělá se', 'stojí'], answer: 'vyvstává', rule: 'Formální kolokace: vyvstává otázka / problém.' },
@@ -1094,8 +1150,6 @@
         { id: 'cz84', level: 'C1', area: 'Sloveso podléhat', type: 'mcq', prompt: 'Každá změna schématu podléhá ___ hlavního projektanta.', options: ['schválení', 'schválením', 'schválenu', 'schválených'], answer: 'schválení', rule: 'Podléhat čemu (3. pád): schválení.' },
         { id: 'cz85', level: 'C1', area: 'Překlad vztažné věty', type: 'open', prompt: 'Přelož z UKR do CZ: „Хочу додати слово, до якого AI запропонує переклад.“', expected: 'Chci přidat slovo, ke kterému AI nabídne překlad.', keywords: ['přidat', 'slovo', 'kterému', 'překlad'], rule: 'Přidat slovo, ke kterému AI nabídne překlad.' },
         { id: 'cz86', level: 'C1', area: 'Příslovce míry', type: 'cloze', prompt: 'Výsledek je ___ (naprosto / zcela) v souladu se zadáním.', answer: 'zcela', rule: 'Spisovné příslovce míry: zcela v souladu.' },
-
-        // C2 (14 tasks)
         { id: 'cz87', level: 'C2', area: 'Idiomatika', type: 'mcq', prompt: 'Musíme to vyřešit hned, abychom nezůstali stát na ___ bodě.', options: ['mrtvém', 'slepém', 'nulovém', 'tichém'], answer: 'mrtvém', rule: 'Český idiom: uvíznout / stát na mrtvém bodě.' },
         { id: 'cz88', level: 'C2', area: 'Stylistická přesnost', type: 'mcq', prompt: 'Navrhované řešení je nejen ekonomicky udržitelné, ___ i technicky spolehlivé.', options: ['nýbrž', 'ale i tak', 'avšak', 'přesto'], answer: 'nýbrž', rule: 'Knižní stupňovací spojka: nejen..., nýbrž i...' },
         { id: 'cz89', level: 'C2', area: 'Zpodstatnělá příd. jména', type: 'mcq', prompt: 'Z pohledu ___ (zúčastnění) stran byla dohoda vyvážená.', options: ['zúčastněných', 'zúčastněným', 'zúčastněnými', 'zúčastněné'], answer: 'zúčastněných', rule: '2. pád mn. č. měkkého vzoru: zúčastněných stran.' },
@@ -1112,9 +1166,7 @@
         { id: 'cz100', level: 'C2', area: 'Idiomatické přirovnání', type: 'mcq', prompt: 'Celý systém funguje naprosto spolehlivě, doslova jako ___.', options: ['švýcarské hodinky', 'český vlak', 'nový motor', 'přesný stroj'], answer: 'švýcarské hodinky', rule: 'Ustálené přirovnání: fungovat jako švýcarské hodinky.' }
       ];
 
-      // Programmatically assembled 100-question bank for English (A1 to C2)
       const EN_CORE_QUESTIONS = [
-        // A1 (16 tasks)
         { id: 'en1', level: 'A1', area: 'Verb to be', type: 'mcq', prompt: 'I ___ an electrical engineer living in Prague.', options: ['am', 'is', 'are', 'be'], answer: 'am', rule: 'First person singular of "to be": I am.' },
         { id: 'en2', level: 'A1', area: 'Articles a/an', type: 'mcq', prompt: 'We need ___ updated drawing before Friday.', options: ['an', 'a', 'the', 'two'], answer: 'an', rule: 'Use "an" before vowel sounds ("updated").' },
         { id: 'en3', level: 'A1', area: 'Present Simple', type: 'mcq', prompt: 'Our team ___ a short meeting every Monday.', options: ['has', 'have', 'having', 'is have'], answer: 'has', rule: 'Third person singular ("our team"): has.' },
@@ -1131,8 +1183,6 @@
         { id: 'en14', level: 'A1', area: 'Prepositions of place', type: 'mcq', prompt: 'The file is saved ___ the shared folder.', options: ['in', 'at', 'on to', 'by'], answer: 'in', rule: 'Inside a folder/box: in the folder.' },
         { id: 'en15', level: 'A1', area: 'Negation', type: 'cloze', prompt: 'He ___ (not / work) on weekends.', answer: 'does not work', rule: 'Present Simple negative 3rd person: does not work.' },
         { id: 'en16', level: 'A1', area: 'Basic collocations', type: 'mcq', prompt: 'I usually ___ breakfast at 7:30.', options: ['have', 'do', 'make to', 'go'], answer: 'have', rule: 'Collocation: have breakfast.' },
-
-        // A2 (18 tasks)
         { id: 'en17', level: 'A2', area: 'Present Perfect vs Past', type: 'mcq', prompt: 'I ___ the EPLAN schematics yet; I will finish them by 3 PM.', options: ['didn’t finish', 'haven’t finished', 'don’t finish', 'not finished'], answer: 'haven’t finished', rule: 'Use Present Perfect with "yet" for unfinished actions up to now.' },
         { id: 'en18', level: 'A2', area: 'Prepositions', type: 'mcq', prompt: 'I am writing to follow up ___ my previous email.', options: ['at', 'to', 'on', 'with'], answer: 'on', rule: 'Standard phrasal verb: follow up ON something.' },
         { id: 'en19', level: 'A2', area: 'Uncountable Nouns', type: 'mcq', prompt: 'She gave me very useful ___ about ETF investing.', options: ['an advice', 'advices', 'advice', 'the advices'], answer: 'advice', rule: '"Advice" is uncountable in English.' },
@@ -1151,8 +1201,6 @@
         { id: 'en32', level: 'A2', area: 'Too / Enough', type: 'mcq', prompt: 'The cabinet is not big ___ for extra relays.', options: ['enough', 'too', 'very', 'much'], answer: 'enough', rule: 'Adjective + enough ("big enough").' },
         { id: 'en33', level: 'A2', area: 'Irregular verb send', type: 'cloze', prompt: 'I ___ (send) you the updated file ten minutes ago.', answer: 'sent', rule: 'Past Simple of "send" is "sent".' },
         { id: 'en34', level: 'A2', area: 'Gerund after enjoy', type: 'mcq', prompt: 'I really enjoy ___ sweaters in the evening.', options: ['knitting', 'to knit', 'knit', 'knitted'], answer: 'knitting', rule: '"Enjoy" is followed by -ing.' },
-
-        // B1 (18 tasks)
         { id: 'en35', level: 'B1', area: 'First Conditional', type: 'mcq', prompt: 'If the vendor sends the specs today, we ___ the deadline.', options: ['meet', 'will meet', 'would meet', 'met'], answer: 'will meet', rule: 'If + Present Simple, will + base verb.' },
         { id: 'en36', level: 'B1', area: 'Gerunds & Infinitives', type: 'mcq', prompt: 'When flying with a toddler, it is worth ___ a direct flight.', options: ['to book', 'book', 'booking', 'booked'], answer: 'booking', rule: '"Be worth" is always followed by -ing.' },
         { id: 'en37', level: 'B1', area: 'Technical Collocations', type: 'mcq', prompt: 'We need to ___ out cable sizing before ordering trays.', options: ['make', 'do', 'carry', 'take'], answer: 'carry', rule: 'Technical collocation: carry out a calculation/test.' },
@@ -1171,8 +1219,6 @@
         { id: 'en50', level: 'B1', area: 'Second Conditional', type: 'mcq', prompt: 'If we ___ more time, we would redesign the whole layout.', options: ['had', 'have', 'will have', 'would have'], answer: 'had', rule: 'Second Conditional: If + Past Simple, would + verb.' },
         { id: 'en51', level: 'B1', area: 'Compound interest', type: 'mcq', prompt: '___ interest works best over several decades.', options: ['Compound', 'Complex', 'Combined', 'Composed'], answer: 'Compound', rule: 'Financial term: compound interest.' },
         { id: 'en52', level: 'B1', area: 'Whip up', type: 'mcq', prompt: 'I can ___ up a quick pasta dish in fifteen minutes.', options: ['whip', 'make', 'cook', 'turn'], answer: 'whip', rule: 'Phrasal verb: whip up = prepare food quickly.' },
-
-        // B2 (18 tasks)
         { id: 'en53', level: 'B2', area: 'Indirect Questions', type: 'mcq', prompt: 'Could you let me know ___ the latest P&ID revision?', options: ['where is', 'if we have', 'where is located', 'do we have'], answer: 'if we have', rule: 'Indirect questions use statement word order.' },
         { id: 'en54', level: 'B2', area: 'Modal Deduction', type: 'mcq', prompt: 'The sensor reading is zero — the cable ___ disconnected.', options: ['must have been', 'should be', 'must be have', 'can be'], answer: 'must have been', rule: 'Past passive deduction: must + have + been + past participle.' },
         { id: 'en55', level: 'B2', area: 'Word Choice', type: 'mcq', prompt: 'Confirm that you are working off the ___ revision of the drawing.', options: ['last', 'latest', 'latter', 'finalist'], answer: 'latest', rule: '"Latest" = most recent; "last" = final.' },
@@ -1191,8 +1237,6 @@
         { id: 'en68', level: 'B2', area: 'Lease renewal', type: 'mcq', prompt: 'We discussed the ___ renewal terms with the landlord.', options: ['lease', 'renting', 'hire', 'loan'], answer: 'lease', rule: 'Collocation: lease renewal terms.' },
         { id: 'en69', level: 'B2', area: 'Cast on stitches', type: 'mcq', prompt: 'Use a long-tail method to ___ on eighty stitches.', options: ['cast', 'put', 'take', 'throw'], answer: 'cast', rule: 'Knitting phrasal verb: cast on.' },
         { id: 'en70', level: 'B2', area: 'Utility payments', type: 'cloze', prompt: 'The HOA increased our monthly ___ (комунальні) advance payments.', answer: 'utility', rule: 'Utility payments / utility bills.' },
-
-        // C1 (16 tasks)
         { id: 'en71', level: 'C1', area: 'Formal Inversion', type: 'mcq', prompt: 'Not only ___ the wiring error, but she also proposed a safer layout.', options: ['she spotted', 'did she spot', 'spotted she', 'has she spot'], answer: 'did she spot', rule: '"Not only" at sentence start requires auxiliary inversion.' },
         { id: 'en72', level: 'C1', area: 'Phrasal Verbs Translation', type: 'open', prompt: 'Translate UKR → EN: „Дозволь мені провести тебе по оновленій схемі підключення.“', expected: 'Let me walk you through the updated wiring diagram.', keywords: ['walk', 'through', 'updated', 'wiring'], rule: 'Let me walk you through the updated wiring diagram.' },
         { id: 'en73', level: 'C1', area: 'Finance Translation', type: 'open', prompt: 'Translate UKR → EN: „Регулярні інвестиції в ETF допомагають диверсифікувати портфель.“', expected: 'Regular ETF investments help diversify your portfolio.', keywords: ['etf', 'help', 'diversify', 'portfolio'], rule: 'Regular ETF investments help diversify your portfolio.' },
@@ -1209,8 +1253,6 @@
         { id: 'en84', level: 'C1', area: 'Phrasal verb iron out', type: 'mcq', prompt: 'We need one more call to ___ out the remaining technical details.', options: ['iron', 'press', 'smooth', 'clean'], answer: 'iron', rule: 'Idiom: iron out details/issues = resolve minor problems.' },
         { id: 'en85', level: 'C1', area: 'Preposition contingent on', type: 'mcq', prompt: 'Final approval is contingent ___ passing the factory acceptance test.', options: ['on', 'to', 'with', 'for'], answer: 'on', rule: 'Formal adjective: contingent ON.' },
         { id: 'en86', level: 'C1', area: 'Cleft sentences', type: 'cloze', prompt: '___ we need most right now is clear vendor documentation.', answer: 'What', rule: 'Wh-cleft sentence for emphasis: What we need most is...' },
-
-        // C2 (14 tasks)
         { id: 'en87', level: 'C2', area: 'Advanced Inversion', type: 'mcq', prompt: 'Under no circumstances ___ energized before grounding is verified.', options: ['should the panel be', 'the panel should be', 'should be the panel', 'the panel is'], answer: 'should the panel be', rule: '"Under no circumstances" requires modal-subject inversion.' },
         { id: 'en88', level: 'C2', area: 'Nuanced Verbs', type: 'mcq', prompt: 'The audit ___ several systemic bottlenecks in procurement.', options: ['laid bare', 'put naked', 'opened out', 'showed off'], answer: 'laid bare', rule: 'Idiomatic verb phrase: lay bare = expose clearly.' },
         { id: 'en89', level: 'C2', area: 'Financial Idioms', type: 'mcq', prompt: 'Prudent investors avoid putting all their eggs in one ___.', options: ['basket', 'bucket', 'fund', 'account'], answer: 'basket', rule: 'Idiom: put all your eggs in one basket.' },
@@ -1276,12 +1318,25 @@
       ];
 
       // =========================================================================
-      // 4. APPLICATION STATE & MULTI-LAYER PERSISTENCE (IndexedDB + localStorage + window.name)
+      // 4. APPLICATION STATE, SEEN WORDS REGISTRY & MULTI-LAYER PERSISTENCE
       // =========================================================================
       const IDB_NAME = 'LinguaFlowDB';
       const IDB_STORE = 'appState';
       const isLocalFileMode = window.location.protocol === 'file:' || window.location.protocol === 'content:';
       const todayKey = () => new Date().toISOString().slice(0, 10);
+
+      // External dictionary holder (populated asynchronously from ./words.json if present)
+      let externalWordsPool = [];
+
+      function normalize(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[.,!?;:"'()–—-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
 
       function defaultState() {
         return {
@@ -1292,6 +1347,12 @@
           updatedAt: 0,
           cards: INITIAL_CARDS,
           rejectedWords: { cz: [], en: [] },
+          // Unified registry of all seen/learned/skipped words (lowercased/normalized) per language
+          seenWords: { cz: [], en: [] },
+          // Persistent shuffled Fisher-Yates bag of built-in/external discovery items per language
+          discoveryBag: { cz: [], en: [] },
+          // Local batch queue of 25-30 AI-generated words per language for instant mobile UX
+          wordQueue: { cz: [], en: [] },
           profiles: {
             cz: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [] },
             en: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [] }
@@ -1313,8 +1374,30 @@
         return c;
       }
 
+      function syncSeenRegistry(st) {
+        if (!st.seenWords || typeof st.seenWords !== 'object') {
+          st.seenWords = { cz: [], en: [] };
+        }
+        ['cz', 'en'].forEach((lng) => {
+          const set = new Set((st.seenWords[lng] || []).map((w) => normalize(w)).filter(Boolean));
+          (st.cards || []).forEach((c) => {
+            if (c.lang === lng && c.phrase) {
+              set.add(normalize(c.phrase));
+            }
+          });
+          (st.rejectedWords?.[lng] || []).forEach((w) => {
+            if (w) set.add(normalize(w));
+          });
+          st.seenWords[lng] = Array.from(set);
+        });
+      }
+
       function hydrateState(parsed) {
-        if (!parsed || typeof parsed !== 'object') return defaultState();
+        if (!parsed || typeof parsed !== 'object') {
+          const fresh = defaultState();
+          syncSeenRegistry(fresh);
+          return fresh;
+        }
         const def = defaultState();
         const czProf = { ...def.profiles.cz, ...(parsed.profiles?.cz || {}) };
         const enProf = { ...def.profiles.en, ...(parsed.profiles?.en || {}) };
@@ -1328,15 +1411,30 @@
         const rej = parsed.rejectedWords && typeof parsed.rejectedWords === 'object'
           ? { cz: Array.isArray(parsed.rejectedWords.cz) ? parsed.rejectedWords.cz : [], en: Array.isArray(parsed.rejectedWords.en) ? parsed.rejectedWords.en : [] }
           : { cz: [], en: [] };
-        return {
+        const seen = parsed.seenWords && typeof parsed.seenWords === 'object'
+          ? { cz: Array.isArray(parsed.seenWords.cz) ? parsed.seenWords.cz : [], en: Array.isArray(parsed.seenWords.en) ? parsed.seenWords.en : [] }
+          : { cz: [], en: [] };
+        const bag = parsed.discoveryBag && typeof parsed.discoveryBag === 'object'
+          ? { cz: Array.isArray(parsed.discoveryBag.cz) ? parsed.discoveryBag.cz : [], en: Array.isArray(parsed.discoveryBag.en) ? parsed.discoveryBag.en : [] }
+          : { cz: [], en: [] };
+        const queue = parsed.wordQueue && typeof parsed.wordQueue === 'object'
+          ? { cz: Array.isArray(parsed.wordQueue.cz) ? parsed.wordQueue.cz : [], en: Array.isArray(parsed.wordQueue.en) ? parsed.wordQueue.en : [] }
+          : { cz: [], en: [] };
+
+        const hydrated = {
           ...def,
           ...parsed,
           uiLang: ['cz', 'ukr', 'en'].includes(parsed.uiLang) ? parsed.uiLang : 'cz',
           targetLang: ['cz', 'en'].includes(parsed.targetLang) ? parsed.targetLang : 'cz',
           cards: migratedCards,
           rejectedWords: rej,
+          seenWords: seen,
+          discoveryBag: bag,
+          wordQueue: queue,
           profiles: { cz: czProf, en: enProf }
         };
+        syncSeenRegistry(hydrated);
+        return hydrated;
       }
 
       function openIDB() {
@@ -1399,12 +1497,13 @@
         } catch {
           // Ignore window.name error
         }
-        return bestParsed ? hydrateState(bestParsed) : defaultState();
+        return bestParsed ? hydrateState(bestParsed) : hydrateState(null);
       }
 
       let state = loadStateSync();
 
       function saveState() {
+        syncSeenRegistry(state);
         state.updatedAt = Date.now();
         const jsonStr = JSON.stringify(state);
         try {
@@ -1434,6 +1533,44 @@
         }
       });
 
+      // Attempt to load external frequency dictionary ./words.json (silent fallback if absent)
+      async function loadExternalDictionary() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('./words.json', { cache: 'no-cache' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const rawList = Array.isArray(data) ? data : (Array.isArray(data?.words) ? data.words : []);
+          if (!rawList.length) return;
+          externalWordsPool = rawList
+            .filter((item) => item && item.phrase && (item.lang === 'cz' || item.lang === 'en'))
+            .map((item, idx) => ({
+              id: item.id || `ext-${item.lang}-${idx}`,
+              lang: item.lang,
+              category: item.category || 'work',
+              microTopic: item.microTopic || 'daily_dialogues',
+              level: item.level || 'B1',
+              register: ['formal', 'informal', 'neutral'].includes(item.register) ? item.register : 'neutral',
+              phrase: sanitizeToExpression(item.phrase),
+              ukr: item.ukr || `Переклад: ${item.phrase}`,
+              distractors: Array.isArray(item.distractors) && item.distractors.length >= 2
+                ? item.distractors.slice(0, 2)
+                : ['інший варіант значення', 'неправильний переклад'],
+              example: item.example || item.phrase,
+              grammarNote: item.grammarNote || 'Слово із зовнішнього частотного словника.'
+            }));
+          // Refill discovery bags with newly loaded external words if bag is empty
+          ['cz', 'en'].forEach((lng) => {
+            if (!state.discoveryBag[lng] || state.discoveryBag[lng].length === 0) {
+              refillDiscoveryBag(lng, 'all');
+            }
+          });
+          saveState();
+        } catch {
+          // Fallback to built-in DISCOVERY_POOL when ./words.json is not present
+        }
+      }
+
       window.addEventListener('pagehide', saveState);
       window.addEventListener('beforeunload', saveState);
       document.addEventListener('visibilitychange', () => {
@@ -1448,12 +1585,21 @@
         discovery: {
           active: false,
           category: 'all',
+          microTopic: 'daily_dialogues',
+          speechStyle: 'neutral',
           currentItem: null,
           options: [],
           selectedOption: null,
           answered: false,
           isCorrect: false,
-          loadingAi: false
+          loadingAi: false,
+          bgFetching: false
+        },
+        textExtractor: {
+          open: false,
+          rawText: '',
+          candidates: [],
+          addedIndices: []
         },
         addModalOpen: false,
         addForm: { raw: '', category: 'traps', phrase: '', ukr: '', note: '', example: '', svg: CATEGORY_SVGS.traps, loading: false, statusMsg: '' },
@@ -1513,7 +1659,7 @@
       }
 
       // =========================================================================
-      // 5. CORE HELPERS (SM-2, FUZZY MATCH, SPEECH, SVG SANITIZER, GEMINI API)
+      // 5. CORE HELPERS (ANTI-REPEAT REGISTRY, FISHER-YATES BAG, SM-2, GEMINI)
       // =========================================================================
       function escapeHtml(str) {
         return String(str || '')
@@ -1521,16 +1667,6 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
-      }
-
-      function normalize(str) {
-        return String(str || '')
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[.,!?;:"'()–—-]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
       }
 
       function sanitizeToExpression(text) {
@@ -1545,17 +1681,55 @@
         return cleaned;
       }
 
+      // Strict anti-repeat check against unified seenWords registry + same-root stem deduplication (5-6 chars)
       function isWordKnownOrRejected(phrase, lang) {
         const norm = normalize(phrase);
-        if (!norm) return false;
-        const inCards = state.cards.some((c) => {
-          if (c.lang !== lang) return false;
-          const cNorm = normalize(c.phrase);
-          return cNorm === norm || (norm.length >= 4 && cNorm.includes(norm));
-        });
-        if (inCards) return true;
-        const rejectedList = state.rejectedWords?.[lang] || [];
-        return rejectedList.includes(norm);
+        if (!norm) return true;
+
+        const seenArr = state.seenWords?.[lang] || [];
+        const rejectedArr = state.rejectedWords?.[lang] || [];
+        const cardPhrases = state.cards.filter((c) => c.lang === lang).map((c) => normalize(c.phrase));
+
+        const allKnown = new Set([...seenArr, ...rejectedArr, ...cardPhrases]);
+        if (allKnown.has(norm)) return true;
+
+        // Same-root stem check: if word > 6 chars, reject if first 5-6 letters match any known word/token
+        const candidateWords = norm.split(' ').filter((w) => w.length > 6);
+        if (candidateWords.length > 0) {
+          const knownTokens = new Set();
+          allKnown.forEach((entry) => {
+            if (entry.length > 6) knownTokens.add(entry);
+            entry.split(' ').forEach((tok) => {
+              if (tok.length > 6) knownTokens.add(tok);
+            });
+          });
+
+          for (const cw of candidateWords) {
+            const stem6 = cw.slice(0, 6);
+            const stem5 = cw.slice(0, 5);
+            for (const kt of knownTokens) {
+              if (kt.startsWith(stem6) || cw.startsWith(kt.slice(0, 6))) return true;
+              if (cw.length >= 7 && kt.length >= 7 && kt.slice(0, 5) === stem5) return true;
+            }
+          }
+        }
+
+        return false;
+      }
+
+      function registerWordAsSeen(phrase, lang, alsoReject = false) {
+        const norm = normalize(phrase);
+        if (!norm) return;
+        if (!state.seenWords) state.seenWords = { cz: [], en: [] };
+        if (!state.seenWords[lang].includes(norm)) {
+          state.seenWords[lang].push(norm);
+        }
+        if (alsoReject) {
+          if (!state.rejectedWords) state.rejectedWords = { cz: [], en: [] };
+          if (!state.rejectedWords[lang].includes(norm)) {
+            state.rejectedWords[lang].push(norm);
+          }
+        }
       }
 
       function isFuzzyMatch(input, expected) {
@@ -1817,7 +1991,7 @@
       }
 
       // =========================================================================
-      // 6. SMART OFFLINE GENERATORS (WHEN NO GEMINI API KEY IS ENTERED)
+      // 6. SMART OFFLINE GENERATORS & MOBILE REAL-TEXT EXTRACTOR
       // =========================================================================
       function offlineGenerateWord(raw, targetLang, category) {
         const q = sanitizeToExpression(raw);
@@ -1844,7 +2018,71 @@
         };
       }
 
-      // Clean, meaningful word/collocation extractor from video subtitles (no nonsense tokens, supports excluding previously shown words)
+      // Extracts unknown, non-same-root words with their source sentence context from pasted text
+      function extractNewWordsFromRealText(rawText, targetLang) {
+        const cleanText = String(rawText || '')
+          .replace(/https?:\/\/\S+/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&[a-z#0-9]+;/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!cleanText) return [];
+
+        const stopWords = new Set([
+          'jsou', 'jako', 'nebo', 'když', 'pokud', 'jsme', 'bude', 'může', 'vždy', 'dnes', 'který', 'která', 'které',
+          'tento', 'tato', 'toto', 'svou', 'svůj', 'svoje', 'svých', 'aby', 'abychom', 'ale', 'protože', 'také', 'taky',
+          'velmi', 'jenom', 'pouze', 'před', 'mezi', 'podle', 'přes', 'všechny', 'každý', 'každá', 'každé', 'jsi', 'jste',
+          'byl', 'byla', 'bylo', 'byli', 'být', 'mít', 'máme', 'mají', 'kde', 'kdy', 'jak', 'proč', 'což', 'tím', 'toho',
+          'that', 'with', 'this', 'from', 'they', 'will', 'have', 'when', 'your', 'into', 'make', 'today', 'going',
+          'about', 'there', 'their', 'which', 'would', 'could', 'should', 'these', 'those', 'them', 'then', 'than',
+          'been', 'being', 'were', 'what', 'where', 'while', 'after', 'before', 'because', 'through', 'during', 'very',
+          'just', 'also', 'some', 'more', 'most', 'other', 'such', 'only', 'same', 'here', 'both', 'each', 'well'
+        ]);
+
+        const sentences = cleanText
+          .split(/(?<=[.!?])\s+|\n+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 6);
+
+        const seenInBatch = new Set();
+        const results = [];
+
+        for (const sentence of sentences) {
+          const tokens = sentence.match(/[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]{4,}(?:[-][A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]{2,})?/g) || [];
+          for (const tok of tokens) {
+            const low = tok.toLowerCase();
+            if (stopWords.has(low)) continue;
+            if (/^(.)\1{2,}$/.test(low)) continue;
+            const norm = normalize(tok);
+            if (!norm || seenInBatch.has(norm)) continue;
+            if (isWordKnownOrRejected(tok, targetLang)) continue;
+
+            // Check same-root against words already collected in this batch
+            let batchRootDup = false;
+            if (norm.length > 6) {
+              const s6 = norm.slice(0, 6);
+              for (const bItem of seenInBatch) {
+                if (bItem.length > 6 && bItem.startsWith(s6)) {
+                  batchRootDup = true;
+                  break;
+                }
+              }
+            }
+            if (batchRootDup) continue;
+
+            seenInBatch.add(norm);
+            results.push({
+              phrase: low,
+              contextSentence: sentence,
+              ukr: targetLang === 'cz' ? `Нове слово з тексту: «${low}»` : `Нове слово з тексту: «${low}»`
+            });
+            if (results.length >= 30) return results;
+          }
+        }
+        return results;
+      }
+
       function offlineExtractVideoLesson(transcript, targetLang, excludedPhrases = []) {
         const excludedSet = new Set(excludedPhrases.map((p) => normalize(p)));
         const cleanTranscript = String(transcript || '')
@@ -1858,12 +2096,10 @@
           .filter((l) => l.length > 8 && !/^\d+$/.test(l));
 
         const stopWords = new Set([
-          // Czech stop words
           'jsou', 'jako', 'nebo', 'když', 'pokud', 'jsme', 'bude', 'může', 'vždy', 'dnes', 'který', 'která', 'které',
           'tento', 'tato', 'toto', 'svou', 'svůj', 'svoje', 'svých', 'aby', 'abychom', 'ale', 'protože', 'také', 'taky',
           'velmi', 'jenom', 'pouze', 'před', 'mezi', 'podle', 'přes', 'všechny', 'každý', 'každá', 'každé', 'jsi', 'jste',
           'byl', 'byla', 'bylo', 'byli', 'být', 'mít', 'máme', 'mají', 'kde', 'kdy', 'jak', 'proč', 'což', 'tím', 'toho',
-          // English stop words
           'that', 'with', 'this', 'from', 'they', 'will', 'have', 'when', 'your', 'into', 'make', 'today', 'going',
           'about', 'there', 'their', 'which', 'would', 'could', 'should', 'these', 'those', 'them', 'then', 'than',
           'been', 'being', 'were', 'what', 'where', 'while', 'after', 'before', 'because', 'through', 'during', 'very',
@@ -1994,18 +2230,226 @@
       }
 
       // =========================================================================
-      // 7. RENDER FUNCTIONS FOR EACH VIEW
+      // 7. FISHER-YATES BAG + BATCH AI QUEUE (25-30 WORDS) FOR NEW WORD DISCOVERY
+      // =========================================================================
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function tokenizeLetters(phrase) {
+        return Array.from(String(phrase || '').trim()).map((ch) => (ch === ' ' ? '␣' : ch));
+      }
+
+      function getCombinedSourcePool(lng) {
+        const combined = [...DISCOVERY_POOL, ...externalWordsPool].filter((item) => item.lang === lng);
+        const dedup = [];
+        const seenNorms = new Set();
+        for (const item of combined) {
+          const n = normalize(item.phrase);
+          if (n && !seenNorms.has(n)) {
+            seenNorms.add(n);
+            dedup.push(item);
+          }
+        }
+        return dedup;
+      }
+
+      // Single-pass Fisher-Yates shuffle bag stored in persistent state
+      function refillDiscoveryBag(lng, categoryId = 'all') {
+        const allPool = getCombinedSourcePool(lng);
+        const filtered = allPool.filter((item) => {
+          if (isWordKnownOrRejected(item.phrase, lng)) return false;
+          if (categoryId !== 'all' && item.category !== categoryId) return false;
+          return true;
+        });
+        state.discoveryBag[lng] = shuffleArray(filtered);
+      }
+
+      function drawNextFromDiscoveryBag(lng, categoryId, microTopic, speechStyle) {
+        if (!Array.isArray(state.discoveryBag[lng])) state.discoveryBag[lng] = [];
+
+        // Remove any items from bag that have meanwhile been seen/learned
+        state.discoveryBag[lng] = state.discoveryBag[lng].filter((item) => !isWordKnownOrRejected(item.phrase, lng));
+
+        if (state.discoveryBag[lng].length === 0) {
+          refillDiscoveryBag(lng, categoryId);
+        }
+
+        const bag = state.discoveryBag[lng];
+        if (!bag.length) return null;
+
+        // Try to find best matching index by category / microTopic / style without breaking bag order
+        let matchIdx = bag.findIndex((item) =>
+          (categoryId === 'all' || item.category === categoryId) &&
+          (!microTopic || item.microTopic === microTopic) &&
+          (!speechStyle || item.register === speechStyle)
+        );
+        if (matchIdx < 0) {
+          matchIdx = bag.findIndex((item) =>
+            (categoryId === 'all' || item.category === categoryId) &&
+            (!microTopic || item.microTopic === microTopic)
+          );
+        }
+        if (matchIdx < 0) {
+          matchIdx = bag.findIndex((item) => categoryId === 'all' || item.category === categoryId);
+        }
+        if (matchIdx < 0) matchIdx = 0;
+
+        const [picked] = bag.splice(matchIdx, 1);
+        saveState();
+        return picked || null;
+      }
+
+      // Batch AI generator: fetches 25-30 words at once into local wordQueue, auto-refills when <= 5 left
+      async function fetchBatchWordsFromAI(lng, isBackground = false) {
+        const key = (state.apiKey || '').trim();
+        if (!key) return false;
+        const d = view.discovery;
+        if (d.bgFetching) return false;
+
+        d.bgFetching = true;
+        if (!isBackground) {
+          d.loadingAi = true;
+          render();
+        }
+
+        const prof = state.profiles[lng];
+        const activeLvl = prof.activeCefr || prof.cefr || 'B1';
+        const targetName = lng === 'cz' ? 'Czech' : 'English';
+        const topicObj = MICRO_TOPICS.find((m) => m.id === d.microTopic) || MICRO_TOPICS[0];
+        const styleObj = SPEECH_STYLES.find((s) => s.id === d.speechStyle) || SPEECH_STYLES[1];
+
+        // Pass blacklist of last 150 seen/known/rejected words into system prompt
+        const seenList = (state.seenWords?.[lng] || []).slice(-150);
+        const queueNorms = (state.wordQueue?.[lng] || []).map((x) => normalize(x.phrase));
+        const blacklist = Array.from(new Set([...seenList, ...queueNorms])).slice(-150).join(', ');
+
+        try {
+          const systemPrompt = `You are a lexicographer creating vocabulary flashcards for a native Ukrainian speaker learning ${targetName} (CEFR ${activeLvl}). Never use Russian.
+Generate a JSON array of 28 practical, distinct ${targetName} words or short collocations (1 to 3 words max, NEVER full sentences) tailored to micro-topic "${topicObj.promptDesc}" in "${styleObj.en}" register.
+CRITICAL BLACKLIST — Do NOT use any of these words or their morphological forms/roots: [${blacklist}].
+Return ONLY a strict JSON array without any introductory text:
+[{"phrase":"...","ukr":"...","distractors":["wrong ukr 1","wrong ukr 2"],"example":"...","grammarNote":"short usage nuance","register":"${d.speechStyle}","level":"${activeLvl}","microTopic":"${d.microTopic}"}]`;
+
+          const res = await callGeminiAPI(
+            systemPrompt,
+            `Generate 28 fresh ${targetName} words/collocations for "${topicObj.en}" (${styleObj.en}).`
+          );
+
+          const arr = Array.isArray(res) ? res : (Array.isArray(res?.words) ? res.words : []);
+          if (!arr.length) return false;
+
+          if (!Array.isArray(state.wordQueue[lng])) state.wordQueue[lng] = [];
+          const existingQueueSet = new Set(state.wordQueue[lng].map((w) => normalize(w.phrase)));
+
+          arr.forEach((rawItem, idx) => {
+            if (!rawItem || !rawItem.phrase || !rawItem.ukr) return;
+            const cleanPhrase = sanitizeToExpression(rawItem.phrase);
+            const norm = normalize(cleanPhrase);
+            if (!norm || existingQueueSet.has(norm) || isWordKnownOrRejected(cleanPhrase, lng)) return;
+            existingQueueSet.add(norm);
+            state.wordQueue[lng].push({
+              id: `ai-batch-${Date.now()}-${idx}`,
+              lang: lng,
+              category: d.category === 'all' ? 'work' : d.category,
+              microTopic: d.microTopic,
+              level: rawItem.level || activeLvl,
+              register: ['formal', 'informal', 'neutral'].includes(rawItem.register) ? rawItem.register : d.speechStyle,
+              phrase: cleanPhrase,
+              ukr: String(rawItem.ukr).trim(),
+              distractors: Array.isArray(rawItem.distractors) && rawItem.distractors.length >= 2
+                ? rawItem.distractors.slice(0, 2)
+                : ['інше значення слова', 'неправильний варіант'],
+              example: String(rawItem.example || cleanPhrase).trim(),
+              grammarNote: String(rawItem.grammarNote || '').trim()
+            });
+          });
+          saveState();
+          return state.wordQueue[lng].length > 0;
+        } catch {
+          return false;
+        } finally {
+          d.bgFetching = false;
+          if (!isBackground) {
+            d.loadingAi = false;
+            render();
+          }
+        }
+      }
+
+      async function loadNextDiscoveryWord() {
+        const d = view.discovery;
+        const lng = state.targetLang;
+        const t = UI[state.uiLang];
+
+        d.selectedOption = null;
+        d.answered = false;
+        d.isCorrect = false;
+
+        if (!Array.isArray(state.wordQueue[lng])) state.wordQueue[lng] = [];
+        // Prune any queued words that were already seen/added
+        state.wordQueue[lng] = state.wordQueue[lng].filter((w) => !isWordKnownOrRejected(w.phrase, lng));
+
+        // Trigger background batch refill when <= 5 words remain in AI queue
+        if ((state.apiKey || '').trim() && state.wordQueue[lng].length <= 5) {
+          fetchBatchWordsFromAI(lng, state.wordQueue[lng].length > 0);
+        }
+
+        // 1. Instant pop from local AI batch queue if available
+        if (state.wordQueue[lng].length > 0) {
+          const nextQueued = state.wordQueue[lng].shift();
+          saveState();
+          d.currentItem = nextQueued;
+          d.options = [...shuffleArray([nextQueued.ukr, ...(nextQueued.distractors || ['інше значення', 'помилковий переклад']).slice(0, 2)]), t.dontKnowBtn];
+          render();
+          return;
+        }
+
+        // 2. If API key is configured and queue is empty, fetch a fresh batch of 25-30 words
+        if ((state.apiKey || '').trim()) {
+          const fetched = await fetchBatchWordsFromAI(lng, false);
+          if (fetched && state.wordQueue[lng].length > 0) {
+            const nextQueued = state.wordQueue[lng].shift();
+            saveState();
+            d.currentItem = nextQueued;
+            d.options = [...shuffleArray([nextQueued.ukr, ...(nextQueued.distractors || ['інше значення', 'помилковий переклад']).slice(0, 2)]), t.dontKnowBtn];
+            render();
+            return;
+          }
+        }
+
+        // 3. Otherwise draw sequentially from Fisher-Yates shuffled discoveryBag (built-in + words.json)
+        const bagItem = drawNextFromDiscoveryBag(lng, d.category, d.microTopic, d.speechStyle);
+        if (bagItem) {
+          d.currentItem = bagItem;
+          const distractors = bagItem.distractors || ['інший варіант перекладу', 'неправильне значення'];
+          d.options = [...shuffleArray([bagItem.ukr, ...distractors.slice(0, 2)]), t.dontKnowBtn];
+          render();
+          return;
+        }
+
+        d.currentItem = null;
+        render();
+      }
+
+      // =========================================================================
+      // 8. RENDER FUNCTIONS FOR EACH VIEW
       // =========================================================================
       function renderAudioButtons(text, lang) {
         const safe = escapeHtml(text);
         return `
           <div class="inline-flex items-center gap-1 shrink-0">
             <button type="button" data-speak="${safe}" data-lang="${lang}" data-rate="1"
-              class="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+              class="tap-target px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
               🔊 1.0×
             </button>
             <button type="button" data-speak="${safe}" data-lang="${lang}" data-rate="0.75"
-              class="px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+              class="tap-target px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
               0.75×
             </button>
           </div>
@@ -2022,97 +2466,6 @@
         return `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">${t.regNeutral}</span>`;
       }
 
-      function shuffleArray(arr) {
-        const copy = [...arr];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      }
-
-      function tokenizeLetters(phrase) {
-        return Array.from(String(phrase || '').trim()).map((ch) => (ch === ' ' ? '␣' : ch));
-      }
-
-      function getNextDiscoveryCandidate(categoryId) {
-        const lng = state.targetLang;
-        const prof = state.profiles[lng];
-        const activeLvl = prof.activeCefr || prof.cefr || 'B1';
-        const minIdx = Math.max(0, CEFR_LEVELS.indexOf(activeLvl));
-
-        const pool = DISCOVERY_POOL.filter((item) => {
-          if (item.lang !== lng) return false;
-          if (isWordKnownOrRejected(item.phrase, lng)) return false;
-          if (categoryId !== 'all' && item.category !== categoryId) return false;
-          const itemIdx = CEFR_LEVELS.indexOf(item.level || 'B1');
-          return itemIdx >= minIdx;
-        });
-
-        pool.sort((a, b) => CEFR_LEVELS.indexOf(a.level) - CEFR_LEVELS.indexOf(b.level));
-        return pool[0] || null;
-      }
-
-      async function loadNextDiscoveryWord() {
-        const d = view.discovery;
-        const lng = state.targetLang;
-        const prof = state.profiles[lng];
-        const activeLvl = prof.activeCefr || prof.cefr || 'B1';
-        const t = UI[state.uiLang];
-
-        d.selectedOption = null;
-        d.answered = false;
-        d.isCorrect = false;
-
-        const localItem = getNextDiscoveryCandidate(d.category);
-        if (localItem) {
-          d.currentItem = localItem;
-          const distractors = localItem.distractors || ['інший варіант перекладу', 'неправильне значення'];
-          const choices = shuffleArray([localItem.ukr, ...distractors.slice(0, 2)]);
-          d.options = [...choices, t.dontKnowBtn];
-          render();
-          return;
-        }
-
-        d.loadingAi = true;
-        render();
-        const catObj = CATEGORIES.find((c) => c.id === d.category) || CATEGORIES[0];
-        const targetName = lng === 'cz' ? 'Czech' : 'English';
-        const existingList = state.cards.filter((c) => c.lang === lng).slice(0, 35).map((c) => c.phrase).join(', ');
-        const rejectedList = (state.rejectedWords?.[lng] || []).slice(0, 25).join(', ');
-
-        try {
-          const res = await callGeminiAPI(
-            `You are a linguistics professor for a native Ukrainian speaker learning ${targetName}. Never use Russian. Generate 1 high-frequency practical WORD or short COLLOCATION (1 to 3 words maximum, NEVER a full sentence) at CEFR level ${activeLvl} or one level higher (i+1) in category "${catObj.en}". Do NOT repeat any of: [${existingList}, ${rejectedList}]. Return JSON: { "phrase": "...", "ukr": "...", "distractors": ["wrong ukr 1", "wrong ukr 2"], "example": "...", "grammarNote": "...", "register": "formal" | "informal" | "neutral", "level": "${activeLvl}" }`,
-            `Generate 1 new ${targetName} word or collocation (not a sentence) with context and register.`
-          );
-          const cleanPhrase = sanitizeToExpression(res.phrase);
-          const item = {
-            id: 'disc-ai-' + Date.now(),
-            lang: lng,
-            category: d.category === 'all' ? 'work' : d.category,
-            level: res.level || activeLvl,
-            register: ['formal', 'informal', 'neutral'].includes(res.register) ? res.register : 'neutral',
-            phrase: cleanPhrase,
-            ukr: res.ukr,
-            distractors: Array.isArray(res.distractors) ? res.distractors.slice(0, 2) : ['інше значення 1', 'інше значення 2'],
-            example: res.example || cleanPhrase,
-            grammarNote: res.grammarNote || ''
-          };
-          d.currentItem = item;
-          d.options = [...shuffleArray([item.ukr, ...item.distractors]), t.dontKnowBtn];
-        } catch {
-          const fallbackPool = DISCOVERY_POOL.filter((x) => x.lang === lng && !isWordKnownOrRejected(x.phrase, lng));
-          const allLangPool = fallbackPool.length ? fallbackPool : DISCOVERY_POOL.filter((x) => x.lang === lng);
-          const pick = allLangPool[Math.floor(Math.random() * allLangPool.length)];
-          d.currentItem = { ...pick, id: 'disc-rep-' + Date.now() };
-          d.options = [...shuffleArray([pick.ukr, ...pick.distractors]), t.dontKnowBtn];
-        } finally {
-          d.loadingAi = false;
-          render();
-        }
-      }
-
       function renderTodayTab() {
         const t = UI[state.uiLang];
         const lng = state.targetLang;
@@ -2123,19 +2476,22 @@
         const dueCount = langCards.filter((c) => !c.nextReview || c.nextReview <= now).length;
         const todayNewCount = prof.dailyNewLog?.[todayKey()] || 0;
         const newGoalPct = Math.min(100, Math.round((todayNewCount / 5) * 100));
+        const seenCount = (state.seenWords?.[lng] || []).length;
+        const queueCount = (state.wordQueue?.[lng] || []).length;
 
-        // DISCOVERY MODE VIEW (i+1 NEW WORDS WITH ACCEPT / REJECT + 3 TRANSLATIONS + CONTEXT)
+        // DISCOVERY MODE VIEW (i+1 NEW WORDS + MICRO-TOPICS + BATCH QUEUE + CLIPBOARD EXTRACTOR)
         if (view.discovery.active) {
           const d = view.discovery;
           const item = d.currentItem;
+          const te = view.textExtractor;
           return `
-            <div class="max-w-xl mx-auto space-y-5">
+            <div class="max-w-xl mx-auto space-y-4">
               <div class="flex items-center justify-between gap-3">
-                <button type="button" id="btn-close-discovery" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900">✕</button>
+                <button type="button" id="btn-close-discovery" class="tap-target px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 font-bold">✕</button>
                 <div class="flex-1 space-y-1">
                   <div class="flex items-center justify-between text-xs font-bold">
                     <span class="text-indigo-600 dark:text-indigo-400">✨ ${t.dailyNewGoal}: ${todayNewCount} / 5</span>
-                    <span>${newGoalPct}%</span>
+                    <span class="text-slate-400">${t.seenRegistryLabel}: ${seenCount}${queueCount > 0 ? ` • ${t.queueBadgeLabel}: ${queueCount}` : ''}</span>
                   </div>
                   <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                     <div class="h-full ${todayNewCount >= 5 ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all" style="width:${newGoalPct}%"></div>
@@ -2149,22 +2505,46 @@
                 </div>
               ` : ''}
 
-              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                <button type="button" data-disccat="all" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${d.category === 'all' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">
-                  ${t.allFilter}
-                </button>
-                ${CATEGORIES.map((c) => `
-                  <button type="button" data-disccat="${c.id}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${d.category === c.id ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">
-                    ${escapeHtml(c[state.uiLang] || c.cz)}
-                  </button>
-                `).join('')}
+              <!-- MICRO-TOPIC & SPEECH STYLE SELECTORS -->
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">${t.microTopicLabel}</p>
+                  <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${MICRO_TOPICS.map((mt) => `
+                      <button type="button" data-microtopic="${mt.id}"
+                        class="tap-target shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${d.microTopic === mt.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">
+                        ${escapeHtml(mt[state.uiLang] || mt.cz)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">${t.speechStyleLabel}</p>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${SPEECH_STYLES.map((st) => `
+                      <button type="button" data-speechstyle="${st.id}"
+                        class="tap-target px-2 py-2 rounded-xl text-[11px] font-bold border transition text-center ${d.speechStyle === st.id ? 'bg-slate-900 dark:bg-indigo-600 text-white border-slate-900 dark:border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                        ${escapeHtml(st[state.uiLang] || st.cz)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
               </div>
 
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-5">
-                ${d.loadingAi || !item ? `
+              <!-- MAIN DISCOVERY WORD CARD -->
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-5 sm:p-6 space-y-5">
+                ${d.loadingAi ? `
                   <div class="py-12 text-center space-y-2">
                     <div class="text-2xl animate-spin inline-block">⏳</div>
-                    <p class="text-sm font-semibold text-slate-500">Vybírám nové slovo pro úroveň ${activeLevel || 'B1'}…</p>
+                    <p class="text-sm font-semibold text-slate-500">Generuji balíček 28 nových slov pro úroveň ${activeLevel || 'B1'}…</p>
+                  </div>
+                ` : !item ? `
+                  <div class="py-8 text-center space-y-3">
+                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Všechna vestavěná slova v této kategorii už jsou v tvém registru.</p>
+                    <button type="button" id="btn-refill-bag" class="tap-target px-5 py-3 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">
+                      🔄 Obnovit výběr nebo vložit vlastní text níže
+                    </button>
                   </div>
                 ` : `
                   <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2175,7 +2555,7 @@
                     <div class="flex items-center gap-2">
                       ${renderAudioButtons(item.phrase, lng)}
                       <button type="button" id="btn-reject-discovery"
-                        class="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
+                        class="tap-target px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
                         ${t.discoverRejectBtn}
                       </button>
                     </div>
@@ -2207,7 +2587,7 @@
                         }
                         return `
                           <button type="button" data-discopt="${escapeHtml(opt)}" ${d.answered ? 'disabled' : ''}
-                            class="w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${btnStyle}">
+                            class="tap-target w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${btnStyle}">
                             ${isDontKnow ? '🤷‍♀️ ' : `${idx + 1}. `}${escapeHtml(opt)}
                           </button>
                         `;
@@ -2219,24 +2599,71 @@
                     <div class="space-y-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                       <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1">
                         <p class="font-bold text-indigo-900 dark:text-indigo-200">
-                          ${d.isCorrect ? '✓ Přesně! Chceš toto slovo/výraz přijmout do svého slovníku?' : '📌 Chceš tento výraz přijmout do slovníku k procvičení, nebo ho odmítnout?'}
+                          ${d.isCorrect ? '✓ Přesně! Chceš toto slovo/výraz přijmout do svého slovníku?' : '📌 Chceš tento výraz přijmout do slovníku k procvičení, nebo ho přeskočit?'}
                         </p>
                         <p class="text-slate-700 dark:text-slate-300">${escapeHtml(item.grammarNote)}</p>
                       </div>
 
                       <div class="grid grid-cols-2 gap-2.5">
                         <button type="button" id="btn-reject-discovery-post"
-                          class="py-3.5 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-800 dark:text-rose-200 font-extrabold text-xs sm:text-sm transition">
+                          class="tap-target py-3.5 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-800 dark:text-rose-200 font-extrabold text-xs sm:text-sm transition">
                           ${t.discoverRejectBtn}
                         </button>
                         <button type="button" id="btn-accept-discovery"
-                          class="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+                          class="tap-target py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
                           ${t.discoverAcceptBtn}
                         </button>
                       </div>
                     </div>
                   ` : ''}
                 `}
+              </div>
+
+              <!-- 1-TAP MOBILE REAL-TEXT CLIPBOARD EXTRACTOR -->
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-extrabold text-sm">📄 ${t.clipboardExtractTitle}</h4>
+                  <button type="button" id="btn-toggle-extractor" class="tap-target px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                    ${te.open ? '▲' : '▼'}
+                  </button>
+                </div>
+
+                <button type="button" id="btn-paste-clipboard"
+                  class="tap-target w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                  ${t.pasteClipboardBtn}
+                </button>
+
+                ${te.open ? `
+                  <div class="space-y-3 pt-1">
+                    <textarea id="inp-extractor-text" rows="3" placeholder="${t.textExtractorPlaceholder}"
+                      class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">${escapeHtml(te.rawText)}</textarea>
+                    <button type="button" id="btn-run-text-extract"
+                      class="tap-target w-full py-3 rounded-2xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs sm:text-sm">
+                      ${t.extractFromTextBtn}
+                    </button>
+
+                    ${te.candidates.length > 0 ? `
+                      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                        <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Nalezeno ${te.candidates.length} nových slov (nejsou v registru):</p>
+                        ${te.candidates.map((cand, cIdx) => {
+                          const isAdded = te.addedIndices.includes(cIdx);
+                          return `
+                            <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 flex items-center justify-between gap-3">
+                              <div class="min-w-0 flex-1">
+                                <p class="font-extrabold text-sm text-indigo-700 dark:text-indigo-300">${escapeHtml(cand.phrase)}</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5">„${escapeHtml(cand.contextSentence)}“</p>
+                              </div>
+                              <button type="button" data-add-extracted="${cIdx}" ${isAdded ? 'disabled' : ''}
+                                class="tap-target shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isAdded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+                                ${isAdded ? '✓ Přidáno' : '+ Do fronty'}
+                              </button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             </div>
           `;
@@ -2262,7 +2689,7 @@
           return `
             <div class="max-w-xl mx-auto space-y-5">
               <div class="flex items-center gap-3">
-                <button type="button" id="btn-exit-session" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900">✕</button>
+                <button type="button" id="btn-exit-session" class="tap-target p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900">✕</button>
                 <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${pct}%"></div>
                 </div>
@@ -2299,13 +2726,13 @@
                       <div class="flex gap-2">
                         <input id="inp-session-attempt" type="text" value="${escapeHtml(s.attempt)}" placeholder="${t.attemptPlaceholder}"
                           class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                        <button type="button" id="btn-session-mic" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
+                        <button type="button" id="btn-session-mic" class="tap-target p-3 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
                       </div>
                       ${s.hintShown ? `<p class="text-xs bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 p-2.5 rounded-xl">Nápověda: <strong>${escapeHtml(card.phrase.slice(0, 3))}…</strong></p>` : ''}
                       <div class="flex gap-2">
-                        <button type="button" id="btn-session-hint" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">${t.showHint}</button>
+                        <button type="button" id="btn-session-hint" class="tap-target px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">${t.showHint}</button>
                         <button type="button" id="btn-session-unlock" ${canUnlock ? '' : 'disabled'}
-                          class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm transition">
+                          class="tap-target flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm transition">
                           ${canUnlock ? '🔓 ' : '🔒 '}${t.revealAnswer}
                         </button>
                       </div>
@@ -2321,14 +2748,13 @@
                         <strong>Pravidlo:</strong> ${escapeHtml(card.grammarNote)}
                       </div>
                       <div class="grid grid-cols-3 gap-2">
-                        <button type="button" data-rate="again" class="py-3 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 font-bold text-sm">${t.rateAgain}</button>
-                        <button type="button" data-rate="hard" class="py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">${t.rateHard}</button>
-                        <button type="button" data-rate="easy" class="py-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 font-bold text-sm">${t.rateEasy}</button>
+                        <button type="button" data-rate="again" class="tap-target py-3 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 font-bold text-sm">${t.rateAgain}</button>
+                        <button type="button" data-rate="hard" class="tap-target py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">${t.rateHard}</button>
+                        <button type="button" data-rate="easy" class="tap-target py-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 font-bold text-sm">${t.rateEasy}</button>
                       </div>
                     </div>
                   `}
                 ` : item.type === 'spell' ? `
-                  <!-- LETTER-BY-LETTER WORD / EXPRESSION SPELLING BUILDER -->
                   <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
                     <p class="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">🔤 ${t.taskPromptSpell}</p>
                   </div>
@@ -2343,7 +2769,7 @@
                       ? `<span class="text-xs text-slate-400">Klepni postupně na písmena níže…</span>`
                       : s.builtLetters.map((ch, lIdx) => `
                         <button type="button" data-unspell="${lIdx}" ${s.revealed ? 'disabled' : ''}
-                          class="min-w-[34px] h-9 px-2 rounded-xl bg-indigo-600 text-white text-sm font-black shadow-sm flex items-center justify-center">
+                          class="min-w-[36px] h-10 px-2 rounded-xl bg-indigo-600 text-white text-sm font-black shadow-sm flex items-center justify-center">
                           ${ch === '␣' ? '␣' : escapeHtml(ch)}
                         </button>
                       `).join('')
@@ -2354,7 +2780,7 @@
                     <div class="flex flex-wrap gap-1.5">
                       ${s.poolLetters.map((ch, pIdx) => `
                         <button type="button" data-spelltok="${pIdx}" ${ch === null ? 'disabled' : ''}
-                          class="min-w-[38px] h-10 px-2.5 rounded-xl border text-sm font-extrabold transition ${ch === null ? 'opacity-20 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-indigo-500 shadow-sm'}">
+                          class="min-w-[42px] h-11 px-2.5 rounded-xl border text-sm font-extrabold transition ${ch === null ? 'opacity-20 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-indigo-500 shadow-sm'}">
                           ${ch === null ? '•' : ch === '␣' ? t.spellSpaceLabel : escapeHtml(ch)}
                         </button>
                       `).join('')}
@@ -2362,11 +2788,11 @@
 
                     <div class="flex gap-2 pt-1">
                       <button type="button" id="btn-spell-back" ${s.builtLetters.length ? '' : 'disabled'}
-                        class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-40 text-xs font-semibold">
+                        class="tap-target px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-40 text-xs font-semibold">
                         ${t.spellBackspaceBtn}
                       </button>
                       <button type="button" id="btn-spell-check" ${s.builtLetters.length ? '' : 'disabled'}
-                        class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
+                        class="tap-target flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
                         ${t.checkBtn}
                       </button>
                     </div>
@@ -2379,11 +2805,10 @@
                         <p class="text-base font-extrabold text-indigo-700 dark:text-indigo-300">${escapeHtml(card.phrase)}</p>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(card.grammarNote)}</p>
                       </div>
-                      <button type="button" id="btn-session-next" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">${t.nextBtn} →</button>
+                      <button type="button" id="btn-session-next" class="tap-target w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">${t.nextBtn} →</button>
                     </div>
                   `}
                 ` : item.type === 'builder' ? `
-                  <!-- WORD-ORDER BUILDER FOR EXPRESSIONS -->
                   <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
                     <p class="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">🧩 ${t.taskPromptBuilder}</p>
                   </div>
@@ -2395,7 +2820,7 @@
                       ? `<span class="text-xs text-slate-400">Klepni na slova výrazu níže ve správném pořadí…</span>`
                       : s.builtTokens.map((tok, bIdx) => `
                         <button type="button" data-unbuild="${bIdx}" ${s.revealed ? 'disabled' : ''}
-                          class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm">
+                          class="tap-target px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-sm">
                           ${escapeHtml(tok)}
                         </button>
                       `).join('')
@@ -2406,16 +2831,16 @@
                     <div class="flex flex-wrap gap-2">
                       ${s.poolTokens.map((tok, pIdx) => `
                         <button type="button" data-buildtok="${pIdx}" ${tok === null ? 'disabled' : ''}
-                          class="px-3.5 py-2 rounded-xl border text-sm font-bold transition ${tok === null ? 'opacity-25 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-indigo-500 shadow-sm'}">
+                          class="tap-target px-3.5 py-2 rounded-xl border text-sm font-bold transition ${tok === null ? 'opacity-25 border-slate-200 dark:border-slate-800' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-indigo-500 shadow-sm'}">
                           ${tok === null ? '•' : escapeHtml(tok)}
                         </button>
                       `).join('')}
                     </div>
 
                     <div class="flex gap-2 pt-1">
-                      <button type="button" id="btn-builder-clear" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">${t.clearBuilderBtn}</button>
+                      <button type="button" id="btn-builder-clear" class="tap-target px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">${t.clearBuilderBtn}</button>
                       <button type="button" id="btn-builder-check" ${s.builtTokens.length ? '' : 'disabled'}
-                        class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
+                        class="tap-target flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
                         ${t.checkBtn}
                       </button>
                     </div>
@@ -2428,11 +2853,10 @@
                         <p class="text-sm font-bold">${escapeHtml(card.phrase)}</p>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(card.grammarNote)}</p>
                       </div>
-                      <button type="button" id="btn-session-next" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">${t.nextBtn} →</button>
+                      <button type="button" id="btn-session-next" class="tap-target w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">${t.nextBtn} →</button>
                     </div>
                   `}
                 ` : `
-                  <!-- CLOZE (WITH UKRAINIAN CUE AT GAP) OR ACTIVE RECALL OF EXPRESSION -->
                   <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
                     <p class="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
                       ${item.type === 'cloze' ? '🧩 ' + t.taskPromptCloze : '✍️ ' + recallInstruction}
@@ -2455,7 +2879,7 @@
                       <div class="flex gap-2">
                         <input id="inp-session-attempt" type="text" value="${escapeHtml(s.attempt)}" placeholder="${t.attemptPlaceholder}"
                           class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                        <button type="button" id="btn-session-mic" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
+                        <button type="button" id="btn-session-mic" class="tap-target p-3 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
                       </div>
 
                       ${item.type === 'cloze' ? `
@@ -2468,7 +2892,7 @@
                               { id: 'certain', label: t.confCertain }
                             ].map((c) => `
                               <button type="button" data-conf="${c.id}"
-                                class="py-2 px-2 rounded-xl text-xs font-bold border transition ${s.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                                class="tap-target py-2 px-2 rounded-xl text-xs font-bold border transition ${s.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
                                 ${c.label}
                               </button>
                             `).join('')}
@@ -2477,7 +2901,7 @@
                       ` : ''}
 
                       <button type="button" id="btn-session-check" ${s.attempt.trim() ? '' : 'disabled'}
-                        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
+                        class="tap-target w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-sm">
                         ${t.checkBtn}
                       </button>
                     </div>
@@ -2498,7 +2922,7 @@
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5">${escapeHtml(card.grammarNote)}</p>
                       </div>
 
-                      <button type="button" id="btn-session-next" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+                      <button type="button" id="btn-session-next" class="tap-target w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
                         ${t.nextBtn} →
                       </button>
                     </div>
@@ -2529,7 +2953,7 @@
                     <div class="text-xs text-slate-500">${t.streakDays}</div>
                   </div>
                 </div>
-                <button type="button" id="btn-exit-session" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">
+                <button type="button" id="btn-exit-session" class="tap-target w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">
                   ${t.backHome}
                 </button>
               </div>
@@ -2550,10 +2974,10 @@
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-quickbackup="save" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm">
+                  <button type="button" data-quickbackup="save" class="tap-target py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm">
                     ⬇ ${t.saveProgressBtn}
                   </button>
-                  <button type="button" data-quickbackup="load" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-400 text-amber-950 dark:text-amber-100 text-xs font-extrabold">
+                  <button type="button" data-quickbackup="load" class="tap-target py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-400 text-amber-950 dark:text-amber-100 text-xs font-extrabold">
                     ⬆ ${t.loadProgressBtn}
                   </button>
                 </div>
@@ -2563,7 +2987,7 @@
             ${!activeLevel ? `
               <div class="rounded-3xl bg-slate-900 dark:bg-indigo-950 text-white p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <p class="text-sm text-slate-200">${t.onboardingBanner}</p>
-                <button type="button" id="btn-go-test" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">
+                <button type="button" id="btn-go-test" class="tap-target shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">
                   ${t.goTest} →
                 </button>
               </div>
@@ -2591,16 +3015,16 @@
 
               <div class="space-y-3">
                 <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-                  <button type="button" id="btn-len-8" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.sessionLength === 8 ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
+                  <button type="button" id="btn-len-8" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.sessionLength === 8 ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
                     ⏱ ${t.quick5}
                   </button>
-                  <button type="button" id="btn-len-16" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.sessionLength === 16 ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
+                  <button type="button" id="btn-len-16" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.sessionLength === 16 ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
                     ⚡ ${t.deep12}
                   </button>
                 </div>
 
                 <button type="button" id="btn-start-session"
-                  class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-indigo-600/20 transition">
+                  class="tap-target w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-indigo-600/20 transition">
                   ▶ ${t.startSession}
                 </button>
               </div>
@@ -2611,7 +3035,9 @@
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <h3 class="font-extrabold text-base">✨ ${t.discoverTitle}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.dailyNewGoal}: <strong>${todayNewCount} / 5</strong> ${todayNewCount >= 5 ? '✓' : ''}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    ${t.dailyNewGoal}: <strong>${todayNewCount} / 5</strong> • ${t.seenRegistryLabel}: <strong>${seenCount}</strong>
+                  </p>
                 </div>
                 <span class="px-3 py-1 rounded-full ${todayNewCount >= 5 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'} text-xs font-extrabold">
                   ${todayNewCount} / 5
@@ -2621,7 +3047,7 @@
                 <div class="h-full ${todayNewCount >= 5 ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all" style="width:${newGoalPct}%"></div>
               </div>
               <button type="button" id="btn-open-discovery"
-                class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-bold text-sm transition">
+                class="tap-target w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-bold text-sm transition">
                 ✨ ${t.discoverBtn} (${activeLevel || 'B1'}+) →
               </button>
             </div>
@@ -2658,10 +3084,10 @@
         return `
           <div class="max-w-3xl mx-auto space-y-5">
             <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800">
-              <button type="button" id="btn-sub-video" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'video' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
+              <button type="button" id="btn-sub-video" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'video' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
                 🎬 ${t.videoLabBtn}
               </button>
-              <button type="button" id="btn-sub-roleplay" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'roleplay' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
+              <button type="button" id="btn-sub-roleplay" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'roleplay' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
                 💬 ${t.roleplayBtn}
               </button>
             </div>
@@ -2678,7 +3104,7 @@
                   <input id="inp-yt-url" type="url" value="${escapeHtml(v.url)}" placeholder="https://www.youtube.com/watch?v=..."
                     class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
                   <button type="button" id="btn-fetch-yt-subs" ${v.fetchingSubs ? 'disabled' : ''}
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold shrink-0">
+                    class="tap-target px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold shrink-0">
                     ${v.fetchingSubs ? '⏳ Stahuji titulky...' : t.fetchSubsBtn}
                   </button>
                 </div>
@@ -2696,7 +3122,7 @@
                 </div>
 
                 <button type="button" id="btn-extract-video" ${v.loading ? 'disabled' : ''}
-                  class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm">
+                  class="tap-target w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm">
                   ${v.loading ? '⏳ Extrahuji 10 klíčových slov a výrazů...' : '✨ ' + t.extract10Btn}
                 </button>
               </div>
@@ -2709,7 +3135,7 @@
                       { id: 2, label: t.step2Label },
                       { id: 3, label: t.step3Label }
                     ].map((st) => `
-                      <button type="button" data-vstep="${st.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${v.step === st.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+                      <button type="button" data-vstep="${st.id}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${v.step === st.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
                         ${st.label}
                       </button>
                     `).join('')}
@@ -2719,8 +3145,8 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
                       <span class="text-xs font-semibold text-slate-500">Vyber u každého slova, zda ho chceš přidat do slovníku:</span>
                       <div class="flex gap-1.5">
-                        <button type="button" id="btn-vsel-all" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Vybrat vše</button>
-                        <button type="button" id="btn-vsel-none" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Zrušit výběr</button>
+                        <button type="button" id="btn-vsel-all" class="tap-target px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Vybrat vše</button>
+                        <button type="button" id="btn-vsel-none" class="tap-target px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Zrušit výběr</button>
                       </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2733,7 +3159,7 @@
                               <div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                   <p class="font-bold text-sm">${escapeHtml(w.phrase)}</p>
-                                  ${alreadySaved ? `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold">Už ve slovníku</span>` : ''}
+                                  ${alreadySaved ? `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold">V registru</span>` : ''}
                                 </div>
                                 <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(w.ukr)}</p>
                               </div>
@@ -2743,11 +3169,11 @@
                             <p class="text-[11px] text-slate-400">${escapeHtml(w.grammarNote)}</p>
                             <div class="pt-1 flex items-center gap-2">
                               <button type="button" data-vsel-set="${i}:1"
-                                class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold border transition ${isChecked ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                class="tap-target flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition ${isChecked ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
                                 ✓ Přidat do slovníku
                               </button>
                               <button type="button" data-vsel-set="${i}:0"
-                                class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold border transition ${!isChecked ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                class="tap-target flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition ${!isChecked ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
                                 ✕ Nepřidávat
                               </button>
                             </div>
@@ -2755,7 +3181,7 @@
                         `;
                       }).join('')}
                     </div>
-                    <button type="button" id="btn-save-video-srs" ${v.selected.length === 0 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-emerald-600 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">
+                    <button type="button" id="btn-save-video-srs" ${v.selected.length === 0 ? 'disabled' : ''} class="tap-target px-5 py-3 rounded-xl bg-emerald-600 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">
                       ${t.saveSelectedSrs} (${v.selected.length})
                     </button>
                   ` : ''}
@@ -2774,13 +3200,13 @@
                             <p class="text-sm font-semibold">${escapeHtml(gapSentence)}</p>
                             <div class="flex items-center gap-2">
                               <input type="text" data-vcloze="${i}" value="${escapeHtml(val)}" placeholder="Doplň výraz..."
-                                class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm" />
+                                class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
                               ${v.clozeChecked ? `<span class="text-xs font-bold px-2 py-1 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">${ok ? 'OK' : escapeHtml(w.clozeAnswer)}</span>` : ''}
                             </div>
                             ${!v.clozeChecked ? `
                               <div class="grid grid-cols-3 gap-1">
                                 ${['guess', 'likely', 'certain'].map((cid) => `
-                                  <button type="button" data-vconf="${i}:${cid}" class="py-1 rounded-lg text-[11px] font-bold border ${(v.clozeConf[i] || 'likely') === cid ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">
+                                  <button type="button" data-vconf="${i}:${cid}" class="tap-target py-1.5 rounded-lg text-[11px] font-bold border ${(v.clozeConf[i] || 'likely') === cid ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">
                                     ${cid === 'guess' ? t.confGuess : cid === 'likely' ? t.confLikely : t.confCertain}
                                   </button>
                                 `).join('')}
@@ -2789,7 +3215,7 @@
                           </div>
                         `;
                       }).join('')}
-                      <button type="button" id="btn-check-vcloze" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
+                      <button type="button" id="btn-check-vcloze" class="tap-target px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
                     </div>
                   ` : ''}
 
@@ -2807,8 +3233,8 @@
                         `;
                       }).join('')}
                       <div class="flex flex-wrap gap-2">
-                        <button type="button" id="btn-check-vtrans" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
-                        <button type="button" id="btn-save-video-srs" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">${t.saveSelectedSrs} (${v.selected.length})</button>
+                        <button type="button" id="btn-check-vtrans" class="tap-target px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
+                        <button type="button" id="btn-save-video-srs" class="tap-target px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">${t.saveSelectedSrs} (${v.selected.length})</button>
                       </div>
                     </div>
                   ` : ''}
@@ -2821,21 +3247,20 @@
                   <p class="text-xs font-bold uppercase text-slate-400 mb-2">${t.roleplayScenarioLabel}</p>
                   <div class="flex flex-wrap gap-2">
                     ${ROLEPLAY_SCENARIOS.map((sc) => `
-                      <button type="button" data-rpsc="${sc.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${!rp.isCustom && rp.scenarioId === sc.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                      <button type="button" data-rpsc="${sc.id}" class="tap-target px-3 py-2 rounded-xl text-xs font-bold border transition ${!rp.isCustom && rp.scenarioId === sc.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
                         ${escapeHtml(sc[state.uiLang] || sc.cz)}
                       </button>
                     `).join('')}
                   </div>
                 </div>
 
-                <!-- CUSTOM SITUATION BUILDER -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
                   <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">🎭 ${t.customScenarioLabel}</label>
                   <div class="flex flex-col sm:flex-row gap-2">
                     <input id="inp-rp-custom" type="text" value="${escapeHtml(rp.customScenarioText)}" placeholder="${t.customScenarioPlaceholder}"
-                      class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm" />
+                      class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs sm:text-sm" />
                     <button type="button" id="btn-start-custom-rp" ${rp.sending ? 'disabled' : ''}
-                      class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold shrink-0">
+                      class="tap-target px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold shrink-0">
                       ${t.startCustomScenarioBtn}
                     </button>
                   </div>
@@ -2861,7 +3286,7 @@
                         <div class="p-3 rounded-2xl border ${m.hasError ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'} text-xs space-y-1.5">
                           <div class="flex items-center justify-between gap-2">
                             <span class="font-bold">${m.hasError ? '✏️ ' + t.mentorFix : '✓ Bez chyb'}</span>
-                            <button type="button" data-rpsave="${idx}" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">${t.addToSrs}</button>
+                            <button type="button" data-rpsave="${idx}" class="tap-target px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">${t.addToSrs}</button>
                           </div>
                           ${m.corrections.map((c) => `
                             <div>
@@ -2878,8 +3303,8 @@
                 <form id="form-roleplay" class="flex gap-2">
                   <input id="inp-rp-msg" type="text" value="${escapeHtml(rp.input)}" placeholder="${t.roleplayInputPlaceholder}"
                     class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-                  <button type="button" id="btn-rp-mic" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
-                  <button type="submit" ${rp.sending ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold">${t.sendBtn}</button>
+                  <button type="button" id="btn-rp-mic" class="tap-target p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
+                  <button type="submit" ${rp.sending ? 'disabled' : ''} class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold">${t.sendBtn}</button>
                 </form>
               </div>
             `}
@@ -2906,9 +3331,9 @@
                 class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
 
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-libcat="all" class="px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t.allFilter}</button>
+                <button type="button" data-libcat="all" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t.allFilter}</button>
                 ${CATEGORIES.map((c) => `
-                  <button type="button" data-libcat="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                  <button type="button" data-libcat="${c.id}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
                     ${escapeHtml(c[state.uiLang] || c.cz)}
                   </button>
                 `).join('')}
@@ -2922,7 +3347,7 @@
                     { id: 'learning', label: t.learningFilter },
                     { id: 'mastered', label: t.masteredFilter }
                   ].map((st) => `
-                    <button type="button" data-libstat="${st.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${view.library.status === st.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'text-slate-500'}">
+                    <button type="button" data-libstat="${st.id}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-bold ${view.library.status === st.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'text-slate-500'}">
                       ${st.label}
                     </button>
                   `).join('')}
@@ -2954,7 +3379,7 @@
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${catObj.badge}">${escapeHtml(catObj[state.uiLang] || catObj.cz)}</span>
                         ${renderRegisterBadge(c.register, t)}
                       </div>
-                      <button type="button" data-delcard="${c.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600" title="Smazat">🗑️</button>
+                      <button type="button" data-delcard="${c.id}" class="tap-target p-2 rounded-lg text-slate-400 hover:text-amber-600" title="Smazat">🗑️</button>
                     </div>
                   </div>
                 `;
@@ -2985,7 +3410,7 @@
                 const isTested = testedLvl === lvl;
                 return `
                   <button type="button" data-inspectlvl="${lng}:${lvl}"
-                    class="relative p-2.5 rounded-2xl border text-center transition ${isInspected
+                    class="tap-target relative p-2.5 rounded-2xl border text-center transition ${isInspected
                       ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 ring-2 ring-indigo-500/30'
                       : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400'}">
                     <div class="text-base font-black ${isInspected ? 'text-indigo-700 dark:text-indigo-300' : ''}">${lvl}</div>
@@ -3005,7 +3430,7 @@
                   ${activeLvl === currentInspect
                     ? `<span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">✓ ${t.badgeActiveNow}</span>`
                     : `<button type="button" data-setactivelvl="${lng}:${currentInspect}"
-                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                        class="tap-target px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
                         ${t.selectThisLevelBtn} (${currentInspect})
                       </button>`
                   }
@@ -3030,7 +3455,6 @@
         const lng = state.targetLang;
         const prof = state.profiles[lng];
 
-        // TEST RECAP & LEVEL CHOICE SCREEN
         if (view.test.result) {
           const r = view.test.result;
           const resProf = state.profiles[r.lang] || prof;
@@ -3071,7 +3495,7 @@
 
                 <div class="space-y-2.5">
                   <button type="button" id="btn-toggle-recap-details"
-                    class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-between">
+                    class="tap-target w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-between">
                     <span>📋 ${t.recapReviewToggle}</span>
                     <span>${view.test.showDetails ? '▲' : '▼'}</span>
                   </button>
@@ -3094,10 +3518,10 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2.5 pt-2">
-                  <button type="button" data-starttest="${r.lang}" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs sm:text-sm font-bold">
+                  <button type="button" data-starttest="${r.lang}" class="tap-target px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs sm:text-sm font-bold">
                     🔄 ${t.retakeTestBtn}
                   </button>
-                  <button type="button" id="btn-close-test-result" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm">
+                  <button type="button" id="btn-close-test-result" class="tap-target flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm">
                     ${t.continueWithLevelBtn} (${activeLvl}) →
                   </button>
                 </div>
@@ -3108,7 +3532,6 @@
           `;
         }
 
-        // ACTIVE TEST RUNNER (15 MIXED-LEVEL QUESTIONS SAMPLED FROM 100-TASK BANK)
         if (view.test.activeLang && !view.test.result) {
           const qs = view.test.questions;
           const q = qs[view.test.idx];
@@ -3117,7 +3540,7 @@
           return `
             <div class="max-w-xl mx-auto space-y-5">
               <div class="flex items-center gap-3">
-                <button type="button" id="btn-cancel-test" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">✕</button>
+                <button type="button" id="btn-cancel-test" class="tap-target p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">✕</button>
                 <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
                 </div>
@@ -3138,7 +3561,7 @@
                   <div class="space-y-2">
                     ${q.options.map((opt) => `
                       <button type="button" data-testopt="${escapeHtml(opt)}"
-                        class="w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${view.test.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'}">
+                        class="tap-target w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${view.test.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'}">
                         ${escapeHtml(opt)}
                       </button>
                     `).join('')}
@@ -3157,7 +3580,7 @@
                       { id: 'certain', label: t.confCertain }
                     ].map((c) => `
                       <button type="button" data-testconf="${c.id}"
-                        class="py-2 rounded-xl text-xs font-bold border ${view.test.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                        class="tap-target py-2 rounded-xl text-xs font-bold border ${view.test.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
                         ${c.label}
                       </button>
                     `).join('')}
@@ -3165,7 +3588,7 @@
                 </div>
 
                 <button type="button" id="btn-test-next" ${view.test.currentVal.trim() ? '' : 'disabled'}
-                  class="w-full py-3.5 rounded-xl ${isLastQuestion ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-40 text-white font-extrabold text-sm transition">
+                  class="tap-target w-full py-3.5 rounded-xl ${isLastQuestion ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-40 text-white font-extrabold text-sm transition">
                   ${isLastQuestion ? '✓ ' + t.evaluateTestBtn : t.nextBtn + ' →'}
                 </button>
               </div>
@@ -3173,7 +3596,6 @@
           `;
         }
 
-        // 7-DAY SVG ACTIVITY CHART
         const days = [];
         for (let i = 6; i >= 0; i--) {
           const d = new Date();
@@ -3212,7 +3634,7 @@
                         </div>
                       </div>
                       ${p.weakAreas?.length ? `<p class="text-xs text-slate-500">Slabá místa: ${escapeHtml(p.weakAreas.join(' • '))}</p>` : ''}
-                      <button type="button" data-starttest="${l}" class="w-full py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-indigo-500 text-xs font-bold">
+                      <button type="button" data-starttest="${l}" class="tap-target w-full py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-indigo-500 text-xs font-bold">
                         ${p.cefr ? t.retakeTestBtn + ' (' + l.toUpperCase() + ')' : t.startTestBtn + ' ' + l.toUpperCase()}
                       </button>
                     </div>
@@ -3247,16 +3669,16 @@
               <div class="flex gap-2">
                 <input id="inp-api-key" type="password" value="${escapeHtml(state.apiKey || '')}" placeholder="AIzaSy..."
                   class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-                <button type="button" id="btn-save-apikey" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${t.saveKeyBtn}</button>
+                <button type="button" id="btn-save-apikey" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${t.saveKeyBtn}</button>
               </div>
             </div>
 
             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
               <h3 class="font-bold text-base">💾 ${t.backupTitle}</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <button type="button" id="btn-export-json" class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.exportJson}</button>
-                <button type="button" id="btn-import-json" class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.importJson}</button>
-                <button type="button" id="btn-export-csv" class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.exportCsv}</button>
+                <button type="button" id="btn-export-json" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.exportJson}</button>
+                <button type="button" id="btn-import-json" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.importJson}</button>
+                <button type="button" id="btn-export-csv" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">${t.exportCsv}</button>
               </div>
             </div>
           </div>
@@ -3275,7 +3697,7 @@
             <div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-lg font-extrabold">✨ ${t.addWordTitle}</h3>
-                <button type="button" id="btn-close-add" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+                <button type="button" id="btn-close-add" class="tap-target p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
               </div>
 
               <div class="space-y-2">
@@ -3284,7 +3706,7 @@
                   <input id="inp-add-raw" type="text" value="${escapeHtml(f.raw)}" placeholder="např. ta úroveň, rozvaděč, P/E ratio..."
                     class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
                   <button type="button" id="btn-ai-autofill" ${f.loading ? 'disabled' : ''}
-                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shrink-0">
+                    class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shrink-0">
                     ${f.loading ? '...' : '✨ ' + t.aiAutoFillBtn}
                   </button>
                 </div>
@@ -3296,7 +3718,7 @@
                 <div class="w-16 h-16 shrink-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">${sanitizeSvg(f.svg, f.category)}</div>
                 <div class="flex-1">
                   <label class="block text-xs font-bold text-slate-400 mb-1">${t.categoryLabel}</label>
-                  <select id="sel-add-cat" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                  <select id="sel-add-cat" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm">
                     ${CATEGORIES.map((c) => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${escapeHtml(c[state.uiLang] || c.cz)}</option>`).join('')}
                   </select>
                 </div>
@@ -3304,23 +3726,23 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input id="inp-add-phrase" type="text" value="${escapeHtml(f.phrase)}" placeholder="Slovo / výraz (${state.targetLang.toUpperCase()})"
-                  class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+                  class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm" />
                 <input id="inp-add-ukr" type="text" value="${escapeHtml(f.ukr)}" placeholder="Переклад українською"
-                  class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+                  class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm" />
               </div>
 
               <input id="inp-add-note" type="text" value="${escapeHtml(f.note)}" placeholder="Gramatický klíč / UKR→CZ past"
-                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm" />
 
               <textarea id="inp-add-example" rows="2" placeholder="Vzorová věta jako kontext (neukládá se jako hlavní karta)"
                 class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">${escapeHtml(f.example)}</textarea>
 
               <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <button type="button" id="btn-close-add-2" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-500">${t.cancelBtn}</button>
-                <button type="button" id="btn-reject-add" class="px-4 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/70 hover:bg-rose-200 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold">
+                <button type="button" id="btn-close-add-2" class="tap-target px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-500">${t.cancelBtn}</button>
+                <button type="button" id="btn-reject-add" class="tap-target px-4 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/70 hover:bg-rose-200 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold">
                   ${t.rejectCardBtn}
                 </button>
-                <button type="button" id="btn-save-add" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">
+                <button type="button" id="btn-save-add" class="tap-target px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">
                   ${t.acceptCardBtn}
                 </button>
               </div>
@@ -3330,7 +3752,7 @@
       }
 
       // =========================================================================
-      // 8. MAIN RENDER & EVENT BINDING
+      // 9. MAIN RENDER & EVENT BINDING
       // =========================================================================
       function render() {
         document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
@@ -3360,7 +3782,7 @@
                 </div>
                 <nav class="hidden md:flex items-center gap-1">
                   ${navItems.map((n) => `
-                    <button type="button" data-nav="${n.id}" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${view.tab === n.id ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                    <button type="button" data-nav="${n.id}" class="tap-target px-3.5 py-2 rounded-xl text-sm font-bold transition ${view.tab === n.id ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}">
                       ${n.icon} ${n.label}
                     </button>
                   `).join('')}
@@ -3369,25 +3791,25 @@
 
               <div class="flex items-center gap-1.5 sm:gap-2">
                 <button type="button" data-quickbackup="save" title="${t.saveProgressBtn}"
-                  class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold hover:border-indigo-500">
+                  class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold hover:border-indigo-500">
                   💾
                 </button>
 
                 <div class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                   ${(['cz', 'en']).map((l) => `
-                    <button type="button" data-targetlang="${l}" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase transition ${state.targetLang === l ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'}">
+                    <button type="button" data-targetlang="${l}" class="tap-target px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase transition ${state.targetLang === l ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'}">
                       ${l}
                     </button>
                   `).join('')}
                 </div>
 
-                <select id="sel-ui-lang" aria-label="${t.uiLang}" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-bold">
+                <select id="sel-ui-lang" aria-label="${t.uiLang}" class="tap-target rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-bold">
                   <option value="cz" ${state.uiLang === 'cz' ? 'selected' : ''}>UI: CZ</option>
                   <option value="ukr" ${state.uiLang === 'ukr' ? 'selected' : ''}>UI: UKR</option>
                   <option value="en" ${state.uiLang === 'en' ? 'selected' : ''}>UI: EN</option>
                 </select>
 
-                <button type="button" id="btn-theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                <button type="button" id="btn-theme" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
                   ${state.darkMode ? '☀️' : '🌙'}
                 </button>
               </div>
@@ -3406,7 +3828,7 @@
           <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
             <div class="grid grid-cols-4 gap-1">
               ${navItems.map((n) => `
-                <button type="button" data-nav="${n.id}" class="flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition ${view.tab === n.id ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60' : 'text-slate-500'}">
+                <button type="button" data-nav="${n.id}" class="tap-target flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition ${view.tab === n.id ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60' : 'text-slate-500'}">
                   <span class="text-base leading-none mb-1">${n.icon}</span>
                   <span>${n.label}</span>
                 </button>
@@ -3473,7 +3895,6 @@
 
         const count = weakOnly ? Math.min(8, pool.length) : Math.min(view.sessionLength, pool.length);
         const selected = pool.slice(0, count);
-        // Includes letter-by-letter spelling ('spell') alongside SRS, Cloze, Word Builder, and Active Recall
         const pattern = ['srs', 'spell', 'cloze', 'builder', 'recall', 'spell'];
         const firstPhrase = selected[0] ? sanitizeToExpression(selected[0].phrase) : '';
         const firstWordTokens = firstPhrase.split(/\s+/).filter(Boolean);
@@ -3553,7 +3974,7 @@
         const btnGoTest = document.getElementById('btn-go-test');
         if (btnGoTest) btnGoTest.onclick = () => { view.tab = 'profile'; render(); };
 
-        // Discovery Mode Events (i+1 New Words with Accept / Reject)
+        // Discovery Mode Events (Micro-topics, Speech Style, Batch Queue, Bag & Real-Text Extractor)
         const btnOpenDisc = document.getElementById('btn-open-discovery');
         if (btnOpenDisc) {
           btnOpenDisc.onclick = () => {
@@ -3568,12 +3989,34 @@
             render();
           };
         }
-        document.querySelectorAll('[data-disccat]').forEach((el) => {
+
+        document.querySelectorAll('[data-microtopic]').forEach((el) => {
           el.onclick = () => {
-            view.discovery.category = el.dataset.disccat;
+            view.discovery.microTopic = el.dataset.microtopic;
+            // Clear stale AI queue when user switches micro-topic so new batch matches immediately
+            state.wordQueue[state.targetLang] = [];
+            saveState();
             loadNextDiscoveryWord();
           };
         });
+
+        document.querySelectorAll('[data-speechstyle]').forEach((el) => {
+          el.onclick = () => {
+            view.discovery.speechStyle = el.dataset.speechstyle;
+            state.wordQueue[state.targetLang] = [];
+            saveState();
+            loadNextDiscoveryWord();
+          };
+        });
+
+        const btnRefillBag = document.getElementById('btn-refill-bag');
+        if (btnRefillBag) {
+          btnRefillBag.onclick = () => {
+            refillDiscoveryBag(state.targetLang, 'all');
+            loadNextDiscoveryWord();
+          };
+        }
+
         document.querySelectorAll('[data-discopt]').forEach((el) => {
           el.onclick = () => {
             const d = view.discovery;
@@ -3590,12 +4033,7 @@
         const rejectCurrentDiscoveryItem = () => {
           const item = view.discovery.currentItem;
           if (item) {
-            const lng = state.targetLang;
-            if (!state.rejectedWords) state.rejectedWords = { cz: [], en: [] };
-            const norm = normalize(item.phrase);
-            if (!state.rejectedWords[lng].includes(norm)) {
-              state.rejectedWords[lng].push(norm);
-            }
+            registerWordAsSeen(item.phrase, state.targetLang, true);
             saveState();
             showToast(UI[state.uiLang].rejectedToast);
           }
@@ -3614,7 +4052,9 @@
             const item = d.currentItem;
             if (!item) return;
             const cleanExpr = sanitizeToExpression(item.phrase);
-            if (!isWordKnownOrRejected(cleanExpr, state.targetLang)) {
+            registerWordAsSeen(cleanExpr, state.targetLang, false);
+            const existsInCards = state.cards.some((c) => c.lang === state.targetLang && normalize(c.phrase) === normalize(cleanExpr));
+            if (!existsInCards) {
               const ex = item.example || cleanExpr;
               const firstWord = cleanExpr.split(' ')[0];
               let newCard = createCard(
@@ -3629,7 +4069,7 @@
                 item.grammarNote || '',
                 null,
                 item.level || 'B1',
-                item.register || 'neutral',
+                item.register || d.speechStyle || 'neutral',
                 item.ukr
               );
               newCard = updateCardSM2(newCard, d.isCorrect ? 'easy' : 'again', false);
@@ -3642,6 +4082,98 @@
             loadNextDiscoveryWord();
           };
         }
+
+        // Mobile 1-Tap Clipboard Real-Text Extractor Events
+        const btnToggleExtractor = document.getElementById('btn-toggle-extractor');
+        if (btnToggleExtractor) {
+          btnToggleExtractor.onclick = () => {
+            view.textExtractor.open = !view.textExtractor.open;
+            render();
+          };
+        }
+
+        const inpExtractorText = document.getElementById('inp-extractor-text');
+        if (inpExtractorText) {
+          inpExtractorText.oninput = (e) => {
+            view.textExtractor.rawText = e.target.value;
+          };
+        }
+
+        const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
+        if (btnPasteClipboard) {
+          btnPasteClipboard.onclick = async () => {
+            view.textExtractor.open = true;
+            try {
+              if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('NO_CLIPBOARD');
+              const clipText = await navigator.clipboard.readText();
+              if (!clipText || !clipText.trim()) {
+                showToast('Schránka je prázdná — vlož text ručně do pole níže.');
+                render();
+                return;
+              }
+              view.textExtractor.rawText = clipText.trim();
+              view.textExtractor.candidates = extractNewWordsFromRealText(view.textExtractor.rawText, state.targetLang);
+              view.textExtractor.addedIndices = [];
+              showToast(`Vloženo ze schránky: nalezeno ${view.textExtractor.candidates.length} nových slov.`);
+              render();
+            } catch {
+              showToast('Prohlížeč omezil přímý přístup ke schránce — vlož text ručně (Ctrl+V / Vložit) do pole níže.');
+              render();
+              setTimeout(() => {
+                const ta = document.getElementById('inp-extractor-text');
+                if (ta) ta.focus();
+              }, 50);
+            }
+          };
+        }
+
+        const btnRunTextExtract = document.getElementById('btn-run-text-extract');
+        if (btnRunTextExtract) {
+          btnRunTextExtract.onclick = () => {
+            const raw = view.textExtractor.rawText.trim();
+            if (!raw) return;
+            view.textExtractor.candidates = extractNewWordsFromRealText(raw, state.targetLang);
+            view.textExtractor.addedIndices = [];
+            showToast(`Nalezeno ${view.textExtractor.candidates.length} nových slov.`);
+            render();
+          };
+        }
+
+        document.querySelectorAll('[data-add-extracted]').forEach((el) => {
+          el.onclick = () => {
+            const idx = Number(el.dataset.addExtracted);
+            const cand = view.textExtractor.candidates[idx];
+            if (!cand || view.textExtractor.addedIndices.includes(idx)) return;
+            const lng = state.targetLang;
+            const cleanExpr = sanitizeToExpression(cand.phrase);
+            registerWordAsSeen(cleanExpr, lng, false);
+            const exists = state.cards.some((c) => c.lang === lng && normalize(c.phrase) === normalize(cleanExpr));
+            if (!exists) {
+              const ex = cand.contextSentence || cleanExpr;
+              const firstWord = cleanExpr.split(' ')[0];
+              const newCard = createCard(
+                'txt-' + Date.now() + '-' + idx,
+                lng,
+                'work',
+                cleanExpr,
+                cand.ukr,
+                ex,
+                ex.replace(new RegExp(firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___'),
+                firstWord,
+                'Extrahováno z reálného textu v 1 klepnutí.',
+                null,
+                state.profiles[lng].activeCefr || 'B1',
+                'neutral',
+                cand.ukr
+              );
+              state.cards.unshift(newCard);
+              saveState();
+            }
+            view.textExtractor.addedIndices.push(idx);
+            showToast(`Přidáno do fronty studia: ${cleanExpr}`);
+            render();
+          };
+        });
 
         // Active Session Events
         const btnExitSess = document.getElementById('btn-exit-session');
@@ -3873,7 +4405,7 @@
           };
         }
 
-        // Floating "+" Modal Events (Accept & Reject + Duplicate Protection)
+        // Floating "+" Modal Events
         const btnOpenAdd = document.getElementById('btn-open-add');
         if (btnOpenAdd) {
           btnOpenAdd.onclick = () => {
@@ -3892,10 +4424,7 @@
           btnRejectAdd.onclick = () => {
             const candidate = sanitizeToExpression(view.addForm.phrase || view.addForm.raw);
             if (candidate) {
-              const lng = state.targetLang;
-              if (!state.rejectedWords) state.rejectedWords = { cz: [], en: [] };
-              const norm = normalize(candidate);
-              if (!state.rejectedWords[lng].includes(norm)) state.rejectedWords[lng].push(norm);
+              registerWordAsSeen(candidate, state.targetLang, true);
               saveState();
             }
             view.addModalOpen = false;
@@ -3956,17 +4485,14 @@
           btnSaveAdd.onclick = () => {
             const p = sanitizeToExpression(view.addForm.phrase || view.addForm.raw);
             if (!p) return;
-            if (isWordKnownOrRejected(p, state.targetLang)) {
-              // Remove from rejected list if user explicitly accepts it now
-              if (state.rejectedWords?.[state.targetLang]) {
-                state.rejectedWords[state.targetLang] = state.rejectedWords[state.targetLang].filter((x) => x !== normalize(p));
-              }
-              const existsInDeck = state.cards.some((c) => c.lang === state.targetLang && normalize(c.phrase) === normalize(p));
-              if (existsInDeck) {
-                view.addModalOpen = false;
-                showToast(UI[state.uiLang].duplicateWarning);
-                return;
-              }
+            if (state.rejectedWords?.[state.targetLang]) {
+              state.rejectedWords[state.targetLang] = state.rejectedWords[state.targetLang].filter((x) => x !== normalize(p));
+            }
+            const existsInDeck = state.cards.some((c) => c.lang === state.targetLang && normalize(c.phrase) === normalize(p));
+            if (existsInDeck) {
+              view.addModalOpen = false;
+              showToast(UI[state.uiLang].duplicateWarning);
+              return;
             }
             const ex = view.addForm.example.trim() || p;
             const firstWord = p.split(' ')[0];
@@ -3987,6 +4513,7 @@
               ukrVal
             );
             state.cards.unshift(card);
+            registerWordAsSeen(p, state.targetLang, false);
             saveState();
             view.addModalOpen = false;
             showToast('Přijato a uloženo do SRS.');
@@ -4003,7 +4530,7 @@
           };
         }
 
-        // Video Lab Events (YouTube Subtitle Extractor + Clean Word Extraction)
+        // Video Lab Events
         const btnDemoVid = document.getElementById('btn-load-demo-video');
         if (btnDemoVid) {
           btnDemoVid.onclick = () => {
@@ -4187,7 +4714,9 @@
             let addedCount = 0;
             chosen.forEach((w, i) => {
               const cleanExpr = sanitizeToExpression(w.phrase);
-              if (isWordKnownOrRejected(cleanExpr, state.targetLang)) return;
+              registerWordAsSeen(cleanExpr, state.targetLang, false);
+              const exists = state.cards.some((c) => c.lang === state.targetLang && normalize(c.phrase) === normalize(cleanExpr));
+              if (exists) return;
               state.cards.unshift(
                 createCard('vid-' + Date.now() + '-' + i, state.targetLang, 'work', cleanExpr, w.ukr, w.example, w.clozeSentence, w.clozeAnswer, w.grammarNote, null, 'B1', 'neutral', w.ukr)
               );
@@ -4198,7 +4727,7 @@
           };
         }
 
-        // Roleplay Events (Presets + User Custom Situation Modeling)
+        // Roleplay Events
         document.querySelectorAll('[data-rpsc]').forEach((el) => {
           el.onclick = () => { view.roleplay.scenarioId = el.dataset.rpsc; initRoleplayOpener(); render(); };
         });
@@ -4289,7 +4818,8 @@
             const msg = view.roleplay.messages[Number(el.dataset.rpsave)];
             if (!msg) return;
             const phrase = sanitizeToExpression(msg.srsPhrase || msg.reply);
-            if (isWordKnownOrRejected(phrase, state.targetLang)) {
+            const exists = state.cards.some((c) => c.lang === state.targetLang && normalize(c.phrase) === normalize(phrase));
+            if (exists) {
               showToast(UI[state.uiLang].duplicateWarning);
               return;
             }
@@ -4297,6 +4827,7 @@
             state.cards.unshift(
               createCard('rp-' + Date.now(), state.targetLang, 'work', phrase, ukrHint, phrase, phrase + ' (___)', phrase.split(' ')[0], msg.corrections?.[0]?.rule || 'Výraz z AI Roleplaye', null, 'B1', 'neutral', ukrHint)
             );
+            registerWordAsSeen(phrase, state.targetLang, false);
             saveState();
             showToast('Uloženo do SRS.');
           };
@@ -4326,7 +4857,7 @@
           };
         });
 
-        // Profile & Placement Test Events (15 Mixed-Level Questions from 100-Task Bank)
+        // Profile & Placement Test Events
         document.querySelectorAll('[data-inspectlvl]').forEach((el) => {
           el.onclick = () => {
             const [, lvl] = el.dataset.inspectlvl.split(':');
@@ -4617,9 +5148,11 @@
         }
       }
 
-      // Initialize app on load
+      // Initialize app on load and attempt optional external words.json preload
       render();
+      loadExternalDictionary();
     })();
   </script>
 </body>
 </html>
+```
