@@ -27,31 +27,32 @@
         document.head.appendChild(appleIcon);
 
         const favIcon = document.createElement('link');
-        favIcon.rel = 'icon';
-        favIcon.type = 'image/svg+xml';
-        favIcon.href = iconUrl;
-        document.head.appendChild(favIcon);
+        // 1. Instant pop from local AI batch queue if available
+        if (state.wordQueue[lng].length > 0) {
+          const nextQueued = state.wordQueue[lng].shift();
+          saveState();
+          d.currentItem = nextQueued;
+          const ukrQ = (nextQueued.distractors || []).filter((opt) => /[а-яіїєґА-ЯІЇЄҐ]/.test(String(opt)));
+          const safeQ = ukrQ.length >= 2 ? ukrQ.slice(0, 2) : ['інше значення слова', 'помилковий переклад'];
+          d.options = [...shuffleArray([nextQueued.ukr, ...safeQ]), t.dontKnowBtn];
+          render();
+          return;
+        }
 
-        const baseHref = window.location.href.split('#')[0].split('?')[0];
-        const manifest = {
-          name: 'LinguaFlow v.7 — CZ & EN Trenér',
-          short_name: 'LinguaFlow',
-          description: 'Vědecky podložený trenér češtiny a angličtiny pro rodilé mluvčí ukrajinštiny.',
-          start_url: baseHref,
-          scope: baseHref.substring(0, baseHref.lastIndexOf('/') + 1) || './',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#0f172a',
-          theme_color: '#4f46e5',
-          share_target: {
-            action: baseHref,
-            method: 'GET',
-            enctype: 'application/x-www-form-urlencoded',
-            params: {
-              title: 'title',
-              text: 'text',
-              url: 'url'
-            }
+        // 2. If API key is configured and queue is empty, fetch a fresh batch of 25-30 words
+        if ((state.apiKey || '').trim()) {
+          const fetched = await fetchBatchWordsFromAI(lng, false);
+          if (fetched && state.wordQueue[lng].length > 0) {
+            const nextQueued = state.wordQueue[lng].shift();
+            saveState();
+            d.currentItem = nextQueued;
+            const ukrQ = (nextQueued.distractors || []).filter((opt) => /[а-яіїєґА-ЯІЇЄҐ]/.test(String(opt)));
+            const safeQ = ukrQ.length >= 2 ? ukrQ.slice(0, 2) : ['інше значення слова', 'помилковий переклад'];
+            d.options = [...shuffleArray([nextQueued.ukr, ...safeQ]), t.dontKnowBtn];
+            render();
+            return;
+          }
+        }
           },
           icons: [
             { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
@@ -162,9 +163,25 @@ Return ONLY a strict JSON array without any introductory text:
       }
 
       // Initialize app on load, check shared URL params, and attempt optional external words.json preload
-      render();
-      handleIncomingSharedParams();
-      loadExternalDictionary();
+      function bootApp() {
+        try {
+          if (!document.getElementById('app')) return;
+          render();
+          handleIncomingSharedParams();
+          loadExternalDictionary();
+        } catch (err) {
+          const root = document.getElementById('app');
+          if (root) {
+            root.innerHTML = `<div style="padding:20px;font-family:sans-serif;color:#b91c1c;">Помилка запуску LinguaFlow: ${String(err && err.message ? err.message : err)}</div>`;
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
     })();
   </script>
 </body>
