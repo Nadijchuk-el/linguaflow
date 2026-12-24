@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -8,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LinguaFlow" />
-  <title>LinguaFlow v.7 — CZ & EN Trenér</title>
+  <title>LinguaFlow v.12 — CZ & EN Trenér</title>
   <script>
     // Dynamic PWA Manifest & Custom Vector App Icon (works on GitHub Pages / Netlify / Chrome)
     (function setupPWA() {
@@ -40,7 +39,7 @@
 
         const baseHref = window.location.href.split('#')[0].split('?')[0];
         const manifest = {
-          name: 'LinguaFlow v.7 — CZ & EN Trenér',
+          name: 'LinguaFlow v.12 — CZ & EN Trenér',
           short_name: 'LinguaFlow',
           description: 'Vědecky podložený trenér češtiny a angličtiny pro rodilé mluvčí ukrajinštiny.',
           start_url: baseHref,
@@ -111,8 +110,8 @@
     .tap-target { min-height: 44px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
-  <div id="app" class="min-h-screen flex flex-col"></div>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-[100dvh] transition-colors duration-200">
+  <div id="app" class="min-h-[100dvh] flex flex-col"></div>
 
   <script>
     (function () {
@@ -121,9 +120,14 @@
       // =========================================================================
       // 1. CONSTANTS, STORAGE KEYS & MULTILINGUAL UI DICTIONARY (CZ / UKR / EN)
       // =========================================================================
-      const APP_VERSION = 'v.7';
+      const APP_VERSION = 'v.12';
       const STORAGE_KEY = 'linguaflow_html_v1';
       const GEMINI_MODEL = 'gemini-2.5-flash';
+      const AVAILABLE_MODELS = [
+        { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (výchozí, stabilní)' },
+        { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (nejhlubší vysvětlení)' },
+        { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview (experimentální)' }
+      ];
 
       const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -416,14 +420,14 @@
               reqs: [
                 'Володієш непрямими питаннями, модальною дедукцією в минулому (must have been) і точними колокаціями.',
                 'Вільно презентуєш технічні зміни (P&ID, cable sizing, control cabinet) і вчасно повідомляєш про ризики.',
-                'Розумієш фахові відео, інвестиційні аналізи (P/E ratio, TER, diversification) та дискусії.'
+                'Слідуєш за фаховими відео, інвестиційними аналізами (P/E ratio, TER, diversification) та дискусіями.'
               ]
             },
             en: {
               title: 'B2 — Upper-Intermediate (Confident Technical & Financial English)',
               reqs: [
                 'Master indirect questions, past modal deduction (must have been), and precise collocations.',
-                'Present technical updates (P/ID, cable sizing, control cabinet) and flag issues proactively.',
+                'Present technical updates (P&ID, cable sizing, control cabinet) and flag issues proactively.',
                 'Follow specialized videos, investment analyses (P/E ratio, TER, diversification), and debates.'
               ]
             }
@@ -466,7 +470,7 @@
             ukr: {
               title: 'C2 — Досконалий (Повна мовна суверенність)',
               reqs: [
-                'Володієш тонкими нюансами значень, дипломатією, іронією та вузькоспеціалізованою термінологією.',
+                'Володієш тонкими нюансами значень, дипломатією, гумором і вузькоспеціалізованою термінологією.',
                 'Висловлюєшся спонтанно, точно й переконливо в будь-якій професійній чи академічній ситуації.',
                 'Пишеш складні технічні звіти та стратегічні документи на рівні носія-експерта.'
               ]
@@ -571,7 +575,7 @@
           addWordTitle: 'Přidat nové slovo / výraz (ne větu)',
           wordInputLabel: 'Slovo nebo ustálený výraz (CZ, EN nebo UKR)',
           categoryLabel: 'Tematický okruh',
-          aiAutoFillBtn: 'Doplnit s AI',
+          aiAutoFillBtn: 'Doplnit překlad',
           acceptCardBtn: '✓ Přijmout a uložit',
           rejectCardBtn: '✕ Odmítnout',
           duplicateWarning: 'Toto slovo/výraz (nebo jeho kořen) už je v registru — nebude znovu nabízeno.',
@@ -594,10 +598,10 @@
           speechStyleLabel: 'Styl řeči',
           queueBadgeLabel: 'Fronta AI',
           seenRegistryLabel: 'V registru',
-          clipboardExtractTitle: 'Mobilní extraktor z reálného textu (1 klepnutí)',
-          pasteClipboardBtn: '📋 Vložit text ze schránky',
-          extractFromTextBtn: '🔍 Najít nová slova v textu',
-          textExtractorPlaceholder: 'Vlož úryvek článku, knihy nebo titulků — skript automaticky vyřadí známá a jednokmenná slova...',
+          clipboardExtractTitle: 'Kontextový výběr nových slov z textu (Přijmout / Odmítnout)',
+          pasteClipboardBtn: '📋 Vložit text ze schránky a přeložit slova',
+          extractFromTextBtn: '🔍 Najít a přeložit nová slova v textu',
+          textExtractorPlaceholder: 'Vlož úryvek článku, knihy nebo titulků — vyřadím známá slova, přeložím nová a u každého zvolíš Přijmout nebo Odmítnout...',
           videoLabBtn: 'Video Lab',
           roleplayBtn: 'AI Roleplay',
           ytUrlLabel: 'Odkaz na YouTube video',
@@ -626,7 +630,7 @@
           testSectionTitle: 'Adaptivní rozřazovací test (15 otázek z banky 100 úloh)',
           startTestBtn: 'Spustit test pro',
           apiKeyTitle: 'Volitelný Gemini API klíč (pro živou AI mimo Canvas)',
-          apiKeyDesc: 'Vlož svůj bezplatný klíč z Google AI Studio (AIza...). Ukládá se pouze lokálně do tvého prohlížeče. Bez klíče funguje chytrý offline režim.',
+          apiKeyDesc: 'Vlož svůj bezplatný klíč z Google AI Studio (AIza...). Ukládá se pouze lokálně do tvého prohlížeče. Bez klíče funguje automatický překladač a chytrý offline režim.',
           saveKeyBtn: 'Uložit klíč',
           chartTitle: 'Aktivita za posledních 7 dní',
           mistakesTitle: 'Nejčastější opakované chyby',
@@ -639,6 +643,8 @@
           saveProgressBtn: 'Uložit pokrok (JSON)',
           loadProgressBtn: 'Obnovit pokrok (JSON)',
           voiceNotSupported: 'Hlasové diktování není v tomto prohlížeči dostupné (použij Chrome).',
+          voiceError: 'Hlasové diktování se nezdařilo (zkontroluj oprávnění mikrofonu).',
+          cardDeletedToast: 'Karta byla smazána.',
           listening: 'Naslouchám… mluv nahlas'
         },
         ukr: {
@@ -712,20 +718,20 @@
           addWordTitle: 'Додати нове слово / вираз (не речення)',
           wordInputLabel: 'Слово або сталий вираз (CZ, EN або UKR)',
           categoryLabel: 'Тематичний розділ',
-          aiAutoFillBtn: 'Доповнити з AI',
+          aiAutoFillBtn: 'Доповнити переклад',
           acceptCardBtn: '✓ Прийняти та зберегти',
           rejectCardBtn: '✕ Відхилити',
           duplicateWarning: 'Це слово/вираз (або його корінь) уже є в реєстрі — воно більше не пропонуватиметься.',
-          rejectedToast: 'Позначено як «Вже знаю / Пропустити».',
+          rejectedToast: 'Позначено як «Вже знаю / Відхилено».',
           discoverAcceptBtn: '✓ Прийняти до словника',
-          discoverRejectBtn: '✕ Вже знаю / Пропустити',
+          discoverRejectBtn: '✕ Відхилити / Вже знаю',
           saveCardBtn: 'Зберегти в SRS',
           cancelBtn: 'Скасувати',
           discoverTitle: 'Дослідження нових слів і виразів (i+1)',
           discoverBtn: 'Відкривати нові слова',
           dailyNewGoal: 'Денна ціль нових слів',
           goalReachedContinue: 'Денну ціль 5/5 виконано! Можеш продовжувати без обмежень.',
-          discoverPrompt: 'Обери правильний український переклад (або натисни Вже знаю / Пропустити):',
+          discoverPrompt: 'Обери правильний український переклад (або натисни Відхилити / Вже знаю):',
           dontKnowBtn: 'Не знаю / Nevím',
           nextNewWordBtn: 'Наступне нове слово →',
           regFormal: '🎩 Офіційне',
@@ -735,10 +741,10 @@
           speechStyleLabel: 'Стиль мовлення',
           queueBadgeLabel: 'Черга AI',
           seenRegistryLabel: 'У реєстрі',
-          clipboardExtractTitle: 'Мобільний екстрактор із реального тексту (1 дотик)',
-          pasteClipboardBtn: '📋 Вставити текст із буфера обміну',
-          extractFromTextBtn: '🔍 Знайти нові слова в тексті',
-          textExtractorPlaceholder: 'Встав уривок зі статті, книги чи субтитрів — скрипт автоматично видалить уже відомі та спільнокореневі слова...',
+          clipboardExtractTitle: 'Контекстний підбір слів із тексту (Прийняти / Відхилити)',
+          pasteClipboardBtn: '📋 Вставити текст із буфера й перекласти слова',
+          extractFromTextBtn: '🔍 Знайти й перекласти нові слова в тексті',
+          textExtractorPlaceholder: 'Встав уривок зі статті, книги чи субтитрів — відсію відомі слова, перекладу нові, а ти обереш: Прийняти чи Відхилити...',
           videoLabBtn: 'Відео Lab',
           roleplayBtn: 'AI Діалог',
           ytUrlLabel: 'Посилання на YouTube-відео',
@@ -767,7 +773,7 @@
           testSectionTitle: 'Адаптивний тест рівня (15 питань із банку 100 завдань)',
           startTestBtn: 'Почати тест для',
           apiKeyTitle: 'Опційний Gemini API ключ (для живого AI поза Canvas)',
-          apiKeyDesc: 'Встав безкоштовний ключ із Google AI Studio (AIza...). Зберігається лише локально у твоєму браузері. Без ключа працює розумний офлайн-режим.',
+          apiKeyDesc: 'Встав безкоштовний ключ із Google AI Studio (AIza...). Зберігається лише локально у твоєму браузері. Без ключа працює автоперекладач і офлайн-режим.',
           saveKeyBtn: 'Зберегти ключ',
           chartTitle: 'Активність за останні 7 днів',
           mistakesTitle: 'Найчастіші повторювані помилки',
@@ -780,6 +786,8 @@
           saveProgressBtn: 'Зберегти прогрес (JSON)',
           loadProgressBtn: 'Відновити прогрес (JSON)',
           voiceNotSupported: 'Голосове диктування недоступне в цьому браузері (використовуй Chrome).',
+          voiceError: 'Не вдалося розпізнати голос (перевір дозвіл на мікрофон).',
+          cardDeletedToast: 'Картку видалено.',
           listening: 'Слухаю… говори вголос'
         },
         en: {
@@ -853,20 +861,20 @@
           addWordTitle: 'Add New Word / Expression (Not Sentences)',
           wordInputLabel: 'Word or collocation (CZ, EN, or UKR)',
           categoryLabel: 'Topic Category',
-          aiAutoFillBtn: 'Auto-Fill with AI',
+          aiAutoFillBtn: 'Auto-Fill Info',
           acceptCardBtn: '✓ Accept & Save',
           rejectCardBtn: '✕ Reject',
           duplicateWarning: 'This word/expression (or its root) is already in your registry — it will not be offered again.',
-          rejectedToast: 'Marked as Known / Skipped.',
+          rejectedToast: 'Marked as Known / Rejected.',
           discoverAcceptBtn: '✓ Accept into Dictionary',
-          discoverRejectBtn: '✕ Already Know / Skip',
+          discoverRejectBtn: '✕ Reject / Already Know',
           saveCardBtn: 'Save to SRS',
           cancelBtn: 'Cancel',
           discoverTitle: 'Discover New Words & Expressions (i+1)',
           discoverBtn: 'Discover New Words',
           dailyNewGoal: 'Daily new words goal',
           goalReachedContinue: 'Daily goal 5/5 reached! Keep exploring with no limit.',
-          discoverPrompt: 'Choose the correct Ukrainian translation (or tap Already Know / Skip):',
+          discoverPrompt: 'Choose the correct Ukrainian translation (or tap Reject / Already Know):',
           dontKnowBtn: 'Don’t know / Не знаю',
           nextNewWordBtn: 'Next New Word →',
           regFormal: '🎩 Formal',
@@ -876,10 +884,10 @@
           speechStyleLabel: 'Speech Style',
           queueBadgeLabel: 'AI Queue',
           seenRegistryLabel: 'In Registry',
-          clipboardExtractTitle: 'Mobile Real-Text Extractor (1-Tap)',
-          pasteClipboardBtn: '📋 Paste from Clipboard',
-          extractFromTextBtn: '🔍 Find New Words in Text',
-          textExtractorPlaceholder: 'Paste an article excerpt, book page, or captions — known & same-root words are filtered out automatically...',
+          clipboardExtractTitle: 'Context Word Picker from Text (Accept / Reject)',
+          pasteClipboardBtn: '📋 Paste from Clipboard & Translate Words',
+          extractFromTextBtn: '🔍 Find & Translate New Words in Text',
+          textExtractorPlaceholder: 'Paste an article excerpt, book page, or captions — known words are filtered out, new words are translated for you to Accept or Reject...',
           videoLabBtn: 'Video Lab',
           roleplayBtn: 'AI Roleplay',
           ytUrlLabel: 'YouTube Video Link',
@@ -908,7 +916,7 @@
           testSectionTitle: 'Adaptive Placement Test (15 Questions from 100-Task Bank)',
           startTestBtn: 'Start Test for',
           apiKeyTitle: 'Optional Gemini API Key (for live AI outside Canvas)',
-          apiKeyDesc: 'Paste your free Google AI Studio key (AIza...). Stored strictly in your browser localStorage. Without a key, smart offline mode is active.',
+          apiKeyDesc: 'Paste your free Google AI Studio key (AIza...). Stored strictly in your browser localStorage. Without a key, auto-translator & smart offline mode are active.',
           saveKeyBtn: 'Save Key',
           chartTitle: 'Last 7 Days Activity',
           mistakesTitle: 'Top Recurring Mistakes',
@@ -921,6 +929,8 @@
           saveProgressBtn: 'Save Progress (JSON)',
           loadProgressBtn: 'Restore Progress (JSON)',
           voiceNotSupported: 'Speech dictation is unavailable in this browser (use Chrome).',
+          voiceError: 'Voice dictation failed (check microphone permission).',
+          cardDeletedToast: 'Card deleted.',
           listening: 'Listening… speak clearly'
         }
       };
@@ -984,6 +994,37 @@
         { id: 'disc-en-10', lang: 'en', category: 'home', microTopic: 'idioms_slang', level: 'B2', register: 'informal', phrase: 'call it a day', ukr: 'закінчити роботу на сьогодні', distractors: ['працювати понаднормово всю ніч', 'відкласти завдання на наступний рік'], example: 'We have verified all schematics — let’s call it a day.', grammarNote: 'Повсякденна розмовна ідіома про завершення робочого дня.' },
         { id: 'disc-en-11', lang: 'en', category: 'work', microTopic: 'idioms_slang', level: 'B2', register: 'informal', phrase: 'on the same page', ukr: 'на одній хвилі / однаково розуміти ситуацію', distractors: ['категорично не погоджуватися', 'почати все спочатку з нуля'], example: 'Let’s have a quick sync to make sure everyone is on the same page.', grammarNote: 'Ідіоматичний вираз для узгодження дій у команді.' }
       ];
+
+      const OFFLINE_EXTENDED_BANK = {
+        cz: [
+          { phrase: 'vzít v úvahu', ukr: 'взяти до уваги', example: 'Musíme vzít v úvahu všechny technické požadavky.', note: 'Formální vazba: vzít v úvahu + 4. pád.', register: 'formal', level: 'B1' },
+          { phrase: 'v souladu s', ukr: 'відповідно до / згідно з', example: 'Zapojení je provedeno v souladu s normou.', note: 'Předložková vazba + 7. pád.', register: 'formal', level: 'B2' },
+          { phrase: 'dát vědět', ukr: 'дати знати / повідомити', example: 'Dej mi prosím vědět, až dorazí balík.', note: 'Běžná hovorová i pracovní fráze.', register: 'informal', level: 'A2' },
+          { phrase: 'mít zpoždění', ukr: 'спізнюватися / мати затримку', example: 'Vlak má dnes deset minut zpoždění.', note: 'To zpoždění (střední rod).', register: 'neutral', level: 'A2' },
+          { phrase: 'záleží na', ukr: 'залежить від', example: 'Všechno záleží na konkrétní situaci.', note: 'V CZ vždy záleží NA + 6. pád.', register: 'neutral', level: 'B1' },
+          { phrase: 'vyzvednout ze školky', ukr: 'забрати з садочка', example: 'Dnes musím vyzvednout dceru ze školky.', note: 'Vyzvednout koho Z čeho (2. pád).', register: 'informal', level: 'A2' },
+          { phrase: 'uplatnit reklamaci', ukr: 'подати рекламацію / претензію', example: 'U dodavatele můžeme uplatnit reklamaci.', note: 'Formální smluvní vazba.', register: 'formal', level: 'B1' },
+          { phrase: 'předávací protokol', ukr: 'акт приймання-передачі', example: 'Při předání bytu sepíšeme předávací protokol.', note: 'Ten protokol (mužský neživ.).', register: 'formal', level: 'B2' },
+          { phrase: 'týkat se něčeho', ukr: 'стосуватися чогось', example: 'Tato změna se týká nové revize.', note: 'Pojí se s 2. pádem.', register: 'neutral', level: 'B2' },
+          { phrase: 'složené úročení', ukr: 'складні відсотки', example: 'Díky složenému úročení roste kapitál rychleji.', note: 'To úročení (střední rod).', register: 'formal', level: 'B2' },
+          { phrase: 'trvalý příkaz', ukr: 'постійне платіжне доручення', example: 'Na nájem mám nastavený trvalý příkaz.', note: 'Bankovní terminologie.', register: 'neutral', level: 'B1' },
+          { phrase: 'mít v tom jasno', ukr: 'чітко розуміти ситуацію', example: 'Po poradě už v tom mám naprosto jasno.', note: 'Hovorový frazeologismus.', register: 'informal', level: 'B1' }
+        ],
+        en: [
+          { phrase: 'figure out', ukr: 'розібратися / знайти рішення', example: 'We figured out the cause of the error.', note: 'Розмовне фразове дієслово.', register: 'informal', level: 'B1' },
+          { phrase: 'touch base', ukr: 'коротко зв’язатися / звірити статус', example: 'Let’s touch base tomorrow morning.', note: 'Поширена робоча ідіома.', register: 'informal', level: 'B1' },
+          { phrase: 'flag an issue', ukr: 'вчасно повідомити про проблему', example: 'I want to flag an issue with the cable list.', note: 'Ділова англійська для проєктів.', register: 'neutral', level: 'B2' },
+          { phrase: 'walk through', ukr: 'детально провести по кроках', example: 'Let me walk you through the diagram.', note: 'Пояснити документ крок за кроком.', register: 'informal', level: 'B2' },
+          { phrase: 'meet the deadline', ukr: 'вкластися в дедлайн', example: 'We will meet the deadline if specs arrive today.', note: 'Стала колокація: meet a deadline.', register: 'neutral', level: 'A2' },
+          { phrase: 'follow up on', ukr: 'уточнити статус / нагадати про', example: 'I am writing to follow up on my email.', note: 'Після follow up потрібен прийменник ON.', register: 'formal', level: 'B1' },
+          { phrase: 'proceed with', ukr: 'продовжити виконання / перейти до', example: 'We can proceed with the installation.', note: 'Формальне дієслово + прийменник WITH.', register: 'formal', level: 'B1' },
+          { phrase: 'pending confirmation', ukr: 'в очікуванні підтвердження', example: 'The schedule is ready, pending confirmation.', note: 'Офіційний статус у листуванні.', register: 'formal', level: 'B2' },
+          { phrase: 'mitigate the risk', ukr: 'пом’якшити / мінімізувати ризик', example: 'Early orders help mitigate the risk of delays.', note: 'Формальна лексика управління проєктами.', register: 'formal', level: 'C1' },
+          { phrase: 'on the same page', ukr: 'на одній хвилі / однаково розуміти', example: 'Let’s sync to make sure we are on the same page.', note: 'Популярна ідіома в командній роботі.', register: 'informal', level: 'B2' },
+          { phrase: 'call it a day', ukr: 'закінчити роботу на сьогодні', example: 'Everything is tested — let’s call it a day.', note: 'Розмовна ідіома про кінець робочого дня.', register: 'informal', level: 'B2' },
+          { phrase: 'outpace inflation', ukr: 'випереджати інфляцію', example: 'Long-term investments aim to outpace inflation.', note: 'Фінансова лексика.', register: 'formal', level: 'C1' }
+        ]
+      };
 
       const INITIAL_CARDS = [
         // --- CZECH: UKR -> CZ TRAPS (8) ---
@@ -1336,6 +1377,15 @@
       const todayKey = () => new Date().toISOString().slice(0, 10);
 
       let externalWordsPool = [];
+      let userHasInteracted = false;
+      let activeAbortController = null;
+
+      function abortPendingRequests() {
+        if (activeAbortController) {
+          try { activeAbortController.abort(); } catch {}
+          activeAbortController = null;
+        }
+      }
 
       function normalize(str) {
         return String(str || '')
@@ -1353,17 +1403,108 @@
           targetLang: 'cz',
           darkMode: false,
           apiKey: '',
+          aiModel: GEMINI_MODEL,
           updatedAt: 0,
           cards: INITIAL_CARDS,
           rejectedWords: { cz: [], en: [] },
           seenWords: { cz: [], en: [] },
           discoveryBag: { cz: [], en: [] },
           wordQueue: { cz: [], en: [] },
+          roleplayHistory: { cz: [], en: [] },
           profiles: {
-            cz: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [] },
-            en: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [] }
+            cz: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [], calibration: { guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } } },
+            en: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [], calibration: { guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } } }
           }
         };
+      }
+
+      let deferredInstallPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      function generateIconDataUrl(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#4F46E5');
+        grad.addColorStop(1, '#059669');
+        const r = size * 0.22;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = Math.max(4, size * 0.02);
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(size * 0.37)}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('LF', size / 2, size / 2 + size * 0.03);
+
+        ctx.fillStyle = '#34D399';
+        ctx.beginPath();
+        ctx.arc(size * 0.75, size * 0.26, size * 0.047, 0, Math.PI * 2);
+        ctx.fill();
+        return canvas.toDataURL('image/png');
+      }
+
+      function downloadPwaFile(which) {
+        let filename = '';
+        let url = '';
+        if (which === 'manifest') {
+          filename = 'manifest.json';
+          const data = {
+            name: 'LinguaFlow v.12 — CZ & EN Trenér',
+            short_name: 'LinguaFlow',
+            start_url: './index.html',
+            scope: './',
+            display: 'standalone',
+            background_color: '#0f172a',
+            theme_color: '#4f46e5',
+            icons: [
+              { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        } else if (which === 'sw') {
+          filename = 'sw.js';
+          const sw = `const CACHE = 'linguaflow-v12';\nself.addEventListener('install', e => {\n  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json'])));\n  self.skipWaiting();\n});\nself.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', e => {\n  if (e.request.method !== 'GET') return;\n  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));\n});\n`;
+          url = URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }));
+        } else if (which === 'icon192') {
+          filename = 'icon-192.png';
+          url = generateIconDataUrl(192);
+        } else if (which === 'icon512') {
+          filename = 'icon-512.png';
+          url = generateIconDataUrl(512);
+        }
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Stažen soubor: ${filename}`);
       }
 
       function repairLegacyErrorCard(c) {
@@ -1413,6 +1554,15 @@
         if (!Array.isArray(enProf.testHistory)) enProf.testHistory = [];
         if (!czProf.dailyNewLog || typeof czProf.dailyNewLog !== 'object') czProf.dailyNewLog = {};
         if (!enProf.dailyNewLog || typeof enProf.dailyNewLog !== 'object') enProf.dailyNewLog = {};
+        const defCal = () => ({ guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } });
+        czProf.calibration = { ...defCal(), ...(czProf.calibration || {}) };
+        enProf.calibration = { ...defCal(), ...(enProf.calibration || {}) };
+        const rpHist = parsed.roleplayHistory && typeof parsed.roleplayHistory === 'object'
+          ? {
+              cz: Array.isArray(parsed.roleplayHistory.cz) ? parsed.roleplayHistory.cz.slice(-20) : [],
+              en: Array.isArray(parsed.roleplayHistory.en) ? parsed.roleplayHistory.en.slice(-20) : []
+            }
+          : { cz: [], en: [] };
         const migratedCards = (Array.isArray(parsed.cards) && parsed.cards.length ? parsed.cards : def.cards).map(repairLegacyErrorCard);
         const rej = parsed.rejectedWords && typeof parsed.rejectedWords === 'object'
           ? { cz: Array.isArray(parsed.rejectedWords.cz) ? parsed.rejectedWords.cz : [], en: Array.isArray(parsed.rejectedWords.en) ? parsed.rejectedWords.en : [] }
@@ -1437,6 +1587,7 @@
           seenWords: seen,
           discoveryBag: bag,
           wordQueue: queue,
+          roleplayHistory: rpHist,
           profiles: { cz: czProf, en: enProf }
         };
         syncSeenRegistry(hydrated);
@@ -1509,6 +1660,7 @@
       let state = loadStateSync();
 
       function saveState() {
+        userHasInteracted = true;
         syncSeenRegistry(state);
         state.updatedAt = Date.now();
         const jsonStr = JSON.stringify(state);
@@ -1526,54 +1678,18 @@
       }
 
       loadFromIDB().then((rawIdb) => {
-        if (!rawIdb) return;
+        if (!rawIdb || userHasInteracted) return;
         try {
           const parsedIdb = JSON.parse(rawIdb);
           if (parsedIdb && (parsedIdb.updatedAt || 0) > (state.updatedAt || 0)) {
             state = hydrateState(parsedIdb);
             try { localStorage.setItem(STORAGE_KEY, rawIdb); } catch {}
-            render();
+            if (typeof render === 'function') render();
           }
         } catch {
           // Ignore malformed IDB entry
         }
       });
-
-      async function loadExternalDictionary() {
-        if (!window.location.protocol.startsWith('http')) return;
-        try {
-          const res = await fetch('./words.json', { cache: 'no-cache' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const rawList = Array.isArray(data) ? data : (Array.isArray(data?.words) ? data.words : []);
-          if (!rawList.length) return;
-          externalWordsPool = rawList
-            .filter((item) => item && item.phrase && (item.lang === 'cz' || item.lang === 'en'))
-            .map((item, idx) => ({
-              id: item.id || `ext-${item.lang}-${idx}`,
-              lang: item.lang,
-              category: item.category || 'work',
-              microTopic: item.microTopic || 'daily_dialogues',
-              level: item.level || 'B1',
-              register: ['formal', 'informal', 'neutral'].includes(item.register) ? item.register : 'neutral',
-              phrase: sanitizeToExpression(item.phrase),
-              ukr: item.ukr || `Переклад: ${item.phrase}`,
-              distractors: Array.isArray(item.distractors) && item.distractors.length >= 2
-                ? item.distractors.slice(0, 2)
-                : ['інший варіант значення', 'неправильний переклад'],
-              example: item.example || item.phrase,
-              grammarNote: item.grammarNote || 'Слово із зовнішнього частотного словника.'
-            }));
-          ['cz', 'en'].forEach((lng) => {
-            if (!state.discoveryBag[lng] || state.discoveryBag[lng].length === 0) {
-              refillDiscoveryBag(lng, 'all');
-            }
-          });
-          saveState();
-        } catch {
-          // Fallback to built-in DISCOVERY_POOL when ./words.json is not present
-        }
-      }
 
       window.addEventListener('pagehide', saveState);
       window.addEventListener('beforeunload', saveState);
@@ -1596,15 +1712,21 @@
           answered: false,
           isCorrect: false,
           loadingAi: false,
-          bgFetching: false
+          bgFetching: false,
+          shownPhrases: []
         },
         textExtractor: {
           open: false,
           rawText: '',
+          translating: false,
           candidates: [],
-          addedIndices: []
+          decided: {}
         },
         addModalOpen: false,
+        installModalOpen: false,
+        showApiKey: false,
+        apiTesting: false,
+        apiTestStatus: null,
         addForm: { raw: '', category: 'traps', phrase: '', ukr: '', note: '', example: '', svg: CATEGORY_SVGS.traps, loading: false, statusMsg: '' },
         subTab: 'video',
         video: {
@@ -1662,7 +1784,7 @@
       }
 
       // =========================================================================
-      // 5. CORE HELPERS (ANTI-REPEAT REGISTRY, FISHER-YATES BAG, SM-2, GEMINI)
+      // 5. CORE HELPERS (ANTI-REPEAT REGISTRY, FISHER-YATES BAG, SM-2, TRANSLATOR)
       // =========================================================================
       function escapeHtml(str) {
         return String(str || '')
@@ -1693,6 +1815,27 @@
         return ['інший варіант перекладу', 'неправильне значення'];
       }
 
+      async function translateToUkrainianFree(text, sourceLang) {
+        const q = String(text || '').trim();
+        if (!q) return '';
+        const isCyrillic = /[а-яіїєґА-ЯІЇЄҐ]/.test(q);
+        const srcCode = isCyrillic ? 'uk' : (sourceLang === 'cz' ? 'cs' : 'en');
+        const dstCode = isCyrillic ? (sourceLang === 'cz' ? 'cs' : 'en') : 'uk';
+        try {
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${srcCode}|${dstCode}`;
+          const res = await fetch(url);
+          if (!res.ok) return '';
+          const data = await res.json();
+          const translated = String(data?.responseData?.translatedText || '').trim();
+          if (!translated || translated.toLowerCase() === q.toLowerCase() || translated.includes('MYMEMORY WARNING')) {
+            return '';
+          }
+          return translated;
+        } catch {
+          return '';
+        }
+      }
+
       function isWordKnownOrRejected(phrase, lang) {
         const norm = normalize(phrase);
         if (!norm) return true;
@@ -1704,22 +1847,13 @@
         const allKnown = new Set([...seenArr, ...rejectedArr, ...cardPhrases]);
         if (allKnown.has(norm)) return true;
 
-        const candidateWords = norm.split(' ').filter((w) => w.length > 6);
-        if (candidateWords.length > 0) {
-          const knownTokens = new Set();
-          allKnown.forEach((entry) => {
-            if (entry.length > 6) knownTokens.add(entry);
-            entry.split(' ').forEach((tok) => {
-              if (tok.length > 6) knownTokens.add(tok);
-            });
-          });
-
-          for (const cw of candidateWords) {
-            const stem6 = cw.slice(0, 6);
-            const stem5 = cw.slice(0, 5);
-            for (const kt of knownTokens) {
-              if (kt.startsWith(stem6) || cw.startsWith(kt.slice(0, 6))) return true;
-              if (cw.length >= 7 && kt.length >= 7 && kt.slice(0, 5) === stem5) return true;
+        const candidateWords = norm.split(' ').filter(Boolean);
+        if (candidateWords.length === 1 && candidateWords[0].length >= 7) {
+          const cw = candidateWords[0];
+          const stem7 = cw.slice(0, 7);
+          for (const entry of allKnown) {
+            if (!entry.includes(' ') && entry.length >= 7 && entry.startsWith(stem7)) {
+              return true;
             }
           }
         }
@@ -1834,6 +1968,23 @@
         saveState();
       }
 
+      function recordCalibration(conf, isOk, explicitLang) {
+        const lng = explicitLang || state.targetLang;
+        const prof = state.profiles[lng];
+        if (!prof.calibration) {
+          prof.calibration = { guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } };
+        }
+        const key = ['guess', 'likely', 'certain'].includes(conf) ? conf : 'likely';
+        prof.calibration[key].total += 1;
+        if (isOk) prof.calibration[key].ok += 1;
+      }
+
+      function saveRoleplayHistory() {
+        if (!state.roleplayHistory) state.roleplayHistory = { cz: [], en: [] };
+        state.roleplayHistory[state.targetLang] = (view.roleplay.messages || []).slice(-20);
+        saveState();
+      }
+
       function logMistake(mistake, explicitLang) {
         const lng = explicitLang || state.targetLang;
         const prof = state.profiles[lng];
@@ -1935,7 +2086,7 @@
           };
           rec.onerror = () => {
             view.listening = false;
-            render();
+            showToast(t.voiceError);
           };
           rec.onresult = (e) => {
             const txt = e.results?.[0]?.[0]?.transcript || '';
@@ -1944,7 +2095,7 @@
           rec.start();
         } catch {
           view.listening = false;
-          render();
+          showToast(t.voiceError);
         }
       }
 
@@ -1984,47 +2135,114 @@
       async function callGeminiAPI(systemPrompt, userPrompt) {
         const key = (state.apiKey || '').trim();
         if (!key) throw new Error('NO_API_KEY');
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        if (!res.ok) throw new Error('HTTP_' + res.status);
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        abortPendingRequests();
+        activeAbortController = new AbortController();
+        const selectedModel = state.aiModel || GEMINI_MODEL;
+        const modelsToTry = selectedModel === 'gemini-2.5-flash' ? [selectedModel] : [selectedModel, 'gemini-2.5-flash'];
+        let lastErr = null;
+        for (const modelId of modelsToTry) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: activeAbortController.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (res.status === 404 && modelId !== 'gemini-2.5-flash') {
+            continue;
+          }
+          if (!res.ok) {
+            lastErr = new Error('HTTP_' + res.status);
+            throw lastErr;
+          }
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        }
+        throw lastErr || new Error('API_ERROR');
       }
 
       // =========================================================================
-      // 6. SMART OFFLINE GENERATORS & MOBILE REAL-TEXT EXTRACTOR
+      // 6. SMART AUTO-FILL GENERATOR & MOBILE REAL-TEXT CONTEXT EXTRACTOR
       // =========================================================================
-      function offlineGenerateWord(raw, targetLang, category) {
+      function buildLinguisticHint(phrase, targetLang) {
+        const clean = String(phrase || '').trim();
+        const lower = clean.toLowerCase();
+        if (targetLang === 'cz') {
+          if (lower.endsWith('ost') || lower.endsWith('eň') || lower.endsWith('ace') || lower.endsWith('ice')) {
+            return `Podstatné jméno ženského rodu (ta ${clean}) — hlídej koncovky ve 4. a 7. pádě.`;
+          }
+          if (lower.endsWith('ení') || lower.endsWith('ání') || lower.endsWith('ství')) {
+            return `Střední rod (vzor stavení: to ${clean}) — v 1. a 4. pádě tvar zůstává stejný.`;
+          }
+          if (lower.endsWith('ovat') || lower.endsWith('nout') || lower.endsWith('at') || lower.endsWith('it')) {
+            return `Sloveso v infinitivu — zkontroluj nedokonavý/dokonavý vid a pádovou vazbu.`;
+          }
+          return `Zkontroluj rod podstatného jména (ten/ta/to), pádovou vazbu a případnou UKR→CZ past.`;
+        }
+        if (lower.endsWith('ed')) {
+          return `Прикметник або дієприкметник на -ed (описує стан або адаптовану під конкретну потребу річ).`;
+        }
+        if (lower.endsWith('ing')) {
+          return `Герундій або дієприкметник на -ing (вживається після прийменників або в Continuous).`;
+        }
+        if (lower.endsWith('ly')) {
+          return `Прислівник на -ly (відповідає на питання «як?» і уточнює дієслово або прикметник).`;
+        }
+        if (lower.endsWith('tion') || lower.endsWith('ment') || lower.endsWith('ness') || lower.endsWith('ity')) {
+          return `Іменник — зверни увагу на артикль (a/the) та сталі прийменники поруч.`;
+        }
+        return `Зверни увагу на наголос, артикль та типові сполучення цього слова з прийменниками.`;
+      }
+
+      async function smartGenerateWordInfo(raw, targetLang, category) {
         const q = sanitizeToExpression(raw);
-        const existing = state.cards.find((c) => c.lang === targetLang && (normalize(c.phrase) === normalize(q) || normalize(c.ukr).includes(normalize(q))));
-        if (existing) {
+        const isCyrillicInput = /[а-яіїєґА-ЯІЇЄҐ]/.test(q);
+
+        const existingCard = state.cards.find((c) => c.lang === targetLang && (normalize(c.phrase) === normalize(q) || normalize(c.ukr).includes(normalize(q))));
+        if (existingCard) {
           return {
-            phrase: existing.phrase,
-            ukr: existing.ukr,
-            note: existing.grammarNote,
-            example: existing.example,
-            svg: existing.svg
+            phrase: existingCard.phrase,
+            ukr: existingCard.ukr,
+            note: existingCard.grammarNote,
+            example: existingCard.example,
+            svg: existingCard.svg,
+            source: 'built-in'
           };
         }
+        const existingDisc = [...DISCOVERY_POOL, ...externalWordsPool].find(
+          (item) => item.lang === targetLang && (normalize(item.phrase) === normalize(q) || normalize(item.ukr).includes(normalize(q)))
+        );
+        if (existingDisc) {
+          return {
+            phrase: existingDisc.phrase,
+            ukr: existingDisc.ukr,
+            note: existingDisc.grammarNote,
+            example: existingDisc.example,
+            svg: CATEGORY_SVGS[category] || CATEGORY_SVGS.work,
+            source: 'built-in'
+          };
+        }
+
+        const translated = await translateToUkrainianFree(q, targetLang);
+        const targetPhrase = isCyrillicInput ? (translated ? sanitizeToExpression(translated) : q) : q;
+        const ukrTranslation = isCyrillicInput ? q : (translated || '');
+
+        const exampleSentence = targetLang === 'cz'
+          ? `V praxi se výraz „${targetPhrase}“ hodí například při popisu konkrétní situace.`
+          : `We prepared a ${targetPhrase.toLowerCase()} solution for this specific case.`;
+
         return {
-          phrase: q,
-          ukr: targetLang === 'cz' ? `Український переклад: «${q}»` : `Переклад виразу: «${q}»`,
-          note: targetLang === 'cz'
-            ? 'Zkontroluj rod podstatného jména (ten/ta/to), pádovou koncovku a případnou UKR→CZ past.'
-            : 'Перевір частину мови, прийменник та наголос у слові.',
-          example: targetLang === 'cz'
-            ? `V dnešní situaci přirozeně použiji výraz „${q}“.`
-            : `I can naturally use "${q}" in everyday or professional conversation.`,
-          svg: CATEGORY_SVGS[category] || CATEGORY_SVGS.work
+          phrase: targetPhrase,
+          ukr: ukrTranslation,
+          note: buildLinguisticHint(targetPhrase, targetLang),
+          example: exampleSentence,
+          svg: CATEGORY_SVGS[category] || CATEGORY_SVGS.work,
+          source: translated ? 'auto-translate' : 'offline'
         };
       }
 
@@ -2068,10 +2286,10 @@
             if (isWordKnownOrRejected(tok, targetLang)) continue;
 
             let batchRootDup = false;
-            if (norm.length > 6) {
-              const s6 = norm.slice(0, 6);
+            if (norm.length >= 7) {
+              const s7 = norm.slice(0, 7);
               for (const bItem of seenInBatch) {
-                if (bItem.length > 6 && bItem.startsWith(s6)) {
+                if (bItem.length >= 7 && bItem.startsWith(s7)) {
                   batchRootDup = true;
                   break;
                 }
@@ -2080,15 +2298,52 @@
             if (batchRootDup) continue;
 
             seenInBatch.add(norm);
+            const knownMatch = [...state.cards, ...DISCOVERY_POOL, ...externalWordsPool].find(
+              (c) => c.lang === targetLang && normalize(c.phrase) === norm
+            );
             results.push({
               phrase: low,
               contextSentence: sentence,
-              ukr: `Нове слово з тексту: «${low}»`
+              ukr: knownMatch ? knownMatch.ukr : '',
+              note: knownMatch ? knownMatch.grammarNote : buildLinguisticHint(low, targetLang)
             });
-            if (results.length >= 30) return results;
+            if (results.length >= 20) return results;
           }
         }
         return results;
+      }
+
+      async function enrichExtractedCandidates(candidates, targetLang) {
+        if (!candidates.length) return;
+        const targetName = targetLang === 'cz' ? 'Czech' : 'English';
+        try {
+          if ((state.apiKey || '').trim()) {
+            const listStr = candidates.map((c, idx) => `${idx}: "${c.phrase}" (context: "${c.contextSentence}")`).join('\n');
+            const res = await callGeminiAPI(
+              `Translate each ${targetName} word into natural Ukrainian based on its sentence context. Never use Russian. Return JSON array: [{"idx":0,"ukr":"...","note":"short usage nuance in Ukrainian"}]`,
+              listStr
+            );
+            if (Array.isArray(res)) {
+              res.forEach((item) => {
+                if (candidates[item.idx] && item.ukr) {
+                  candidates[item.idx].ukr = String(item.ukr).trim();
+                  if (item.note) candidates[item.idx].note = String(item.note).trim();
+                }
+              });
+              return;
+            }
+          }
+        } catch {
+          // Fallback to free batch translation below
+        }
+
+        await Promise.all(
+          candidates.slice(0, 12).map(async (cand) => {
+            if (cand.ukr) return;
+            const tr = await translateToUkrainianFree(cand.phrase, targetLang);
+            if (tr) cand.ukr = tr;
+          })
+        );
       }
 
       function offlineExtractVideoLesson(transcript, targetLang, excludedPhrases = []) {
@@ -2238,7 +2493,7 @@
       }
 
       // =========================================================================
-      // 7. FISHER-YATES BAG + BATCH AI QUEUE (25-30 WORDS) FOR NEW WORD DISCOVERY
+      // 7. FISHER-YATES BAG + BATCH AI QUEUE + FREE ONLINE WORD EXPANSION
       // =========================================================================
       function shuffleArray(arr) {
         const copy = [...arr];
@@ -2254,7 +2509,20 @@
       }
 
       function getCombinedSourcePool(lng) {
-        const combined = [...DISCOVERY_POOL, ...externalWordsPool].filter((item) => item.lang === lng);
+        const offlineNormalized = (OFFLINE_EXTENDED_BANK[lng] || []).map((b, idx) => ({
+          id: `ext-bank-${lng}-${idx}`,
+          lang: lng,
+          category: 'work',
+          microTopic: 'daily_dialogues',
+          level: b.level || 'B1',
+          register: b.register || 'neutral',
+          phrase: b.phrase,
+          ukr: b.ukr,
+          distractors: ['інший варіант перекладу', 'неправильне значення виразу'],
+          example: b.example,
+          grammarNote: b.note
+        }));
+        const combined = [...DISCOVERY_POOL, ...externalWordsPool, ...offlineNormalized].filter((item) => item.lang === lng);
         const dedup = [];
         const seenNorms = new Set();
         for (const item of combined) {
@@ -2267,23 +2535,78 @@
         return dedup;
       }
 
-      function refillDiscoveryBag(lng, categoryId = 'all') {
+      function isDiscoveryExcluded(phrase, lng) {
+        if (isWordKnownOrRejected(phrase, lng)) return true;
+        const norm = normalize(phrase);
+        return (view.discovery.shownPhrases || []).includes(norm);
+      }
+
+      function markDiscoveryShown(phrase) {
+        const norm = normalize(phrase);
+        if (!norm) return;
+        if (!Array.isArray(view.discovery.shownPhrases)) view.discovery.shownPhrases = [];
+        if (!view.discovery.shownPhrases.includes(norm)) {
+          view.discovery.shownPhrases.push(norm);
+        }
+      }
+
+      function refillDiscoveryBag(lng, categoryId = 'all', forceIncludeAllPool = false) {
         const allPool = getCombinedSourcePool(lng);
-        const filtered = allPool.filter((item) => {
-          if (isWordKnownOrRejected(item.phrase, lng)) return false;
+        let filtered = allPool.filter((item) => {
+          if (!forceIncludeAllPool && isDiscoveryExcluded(item.phrase, lng)) return false;
           if (categoryId !== 'all' && item.category !== categoryId) return false;
           return true;
         });
+        if (filtered.length === 0 && categoryId !== 'all') {
+          filtered = allPool.filter((item) => forceIncludeAllPool || !isDiscoveryExcluded(item.phrase, lng));
+        }
         state.discoveryBag[lng] = shuffleArray(filtered);
+      }
+
+      async function loadExternalDictionary() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('./words.json', { cache: 'no-cache' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const rawList = Array.isArray(data) ? data : (Array.isArray(data?.words) ? data.words : []);
+          if (!rawList.length) return;
+          externalWordsPool = rawList
+            .filter((item) => item && item.phrase && (item.lang === 'cz' || item.lang === 'en'))
+            .map((item, idx) => ({
+              id: item.id || `ext-${item.lang}-${idx}`,
+              lang: item.lang,
+              category: item.category || 'work',
+              microTopic: item.microTopic || 'daily_dialogues',
+              level: item.level || 'B1',
+              register: ['formal', 'informal', 'neutral'].includes(item.register) ? item.register : 'neutral',
+              phrase: sanitizeToExpression(item.phrase),
+              ukr: item.ukr || `Переклад: ${item.phrase}`,
+              distractors: ensureUkrainianDistractors(item.distractors),
+              example: item.example || item.phrase,
+              grammarNote: item.grammarNote || 'Слово із зовнішнього частотного словника.'
+            }));
+          ['cz', 'en'].forEach((lng) => {
+            if (!state.discoveryBag[lng] || state.discoveryBag[lng].length === 0) {
+              refillDiscoveryBag(lng, 'all', false);
+            }
+          });
+          saveState();
+        } catch {
+          // Fallback to built-in DISCOVERY_POOL when ./words.json is not present
+        }
       }
 
       function drawNextFromDiscoveryBag(lng, categoryId, microTopic, speechStyle) {
         if (!Array.isArray(state.discoveryBag[lng])) state.discoveryBag[lng] = [];
 
-        state.discoveryBag[lng] = state.discoveryBag[lng].filter((item) => !isWordKnownOrRejected(item.phrase, lng));
+        state.discoveryBag[lng] = state.discoveryBag[lng].filter((item) => !isDiscoveryExcluded(item.phrase, lng));
 
         if (state.discoveryBag[lng].length === 0) {
-          refillDiscoveryBag(lng, categoryId);
+          refillDiscoveryBag(lng, categoryId, false);
+        }
+        if (state.discoveryBag[lng].length === 0 && categoryId !== 'all') {
+          refillDiscoveryBag(lng, 'all', false);
         }
 
         const bag = state.discoveryBag[lng];
@@ -2310,6 +2633,118 @@
         return picked || null;
       }
 
+      function getFallbackDiscoveryItem(lng, d) {
+        const bank = OFFLINE_EXTENDED_BANK[lng] || [];
+        const unseenFromBank = bank.filter((b) => !isDiscoveryExcluded(b.phrase, lng));
+        if (unseenFromBank.length === 0) return null;
+        const pick = unseenFromBank[Math.floor(Math.random() * unseenFromBank.length)];
+        return {
+          id: `ext-fb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          lang: lng,
+          category: d.category === 'all' ? 'work' : d.category,
+          microTopic: d.microTopic,
+          level: pick.level || 'B1',
+          register: pick.register || d.speechStyle || 'neutral',
+          phrase: pick.phrase,
+          ukr: pick.ukr,
+          distractors: ['інший варіант перекладу', 'неправильне значення виразу'],
+          example: pick.example,
+          grammarNote: pick.note
+        };
+      }
+
+      const FREE_TOPIC_SEEDS = {
+        daily_dialogues: ['schedule', 'appointment', 'neighbor', 'errand', 'polite', 'request', 'grocery', 'receipt', 'commute', 'delay', 'weather', 'umbrella', 'luggage', 'ticket', 'reservation', 'pharmacy', 'prescription', 'headache', 'recovery', 'advice'],
+        work_it: ['deadline', 'deployment', 'outage', 'voltage', 'circuit', 'cabinet', 'sensor', 'calibration', 'maintenance', 'troubleshooting', 'specification', 'revision', 'approval', 'vendor', 'shipment', 'inventory', 'milestone', 'bottleneck', 'bandwidth', 'backup'],
+        finance_household: ['budget', 'mortgage', 'interest', 'dividend', 'inflation', 'portfolio', 'allocation', 'insurance', 'deductible', 'invoice', 'statement', 'utility', 'electricity', 'heating', 'plumbing', 'appliances', 'renovation', 'deposit', 'contract', 'renewal'],
+        idioms_slang: ['overwhelmed', 'straightforward', 'reliable', 'flexible', 'accurate', 'efficient', 'consistent', 'essential', 'valuable', 'significant', 'postpone', 'clarify', 'confirm', 'resolve', 'estimate', 'negotiate', 'maintain', 'upgrade', 'verify', 'summarize']
+      };
+
+      async function fetchFreeOnlineWordBatch(lng) {
+        const d = view.discovery;
+        if (d.bgFetching) return false;
+        d.bgFetching = true;
+        d.loadingAi = true;
+        render();
+
+        try {
+          const seeds = FREE_TOPIC_SEEDS[d.microTopic] || FREE_TOPIC_SEEDS.daily_dialogues;
+          const seed = seeds[Math.floor(Math.random() * seeds.length)];
+          const dmRes = await fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(seed)}&max=25`);
+          if (!dmRes.ok) return false;
+          const dmData = await dmRes.json();
+          const rawEnWords = (Array.isArray(dmData) ? dmData : [])
+            .map((x) => String(x?.word || '').trim().toLowerCase())
+            .filter((w) => /^[a-z]{4,16}$/.test(w));
+
+          if (!rawEnWords.length) return false;
+          if (!Array.isArray(state.wordQueue[lng])) state.wordQueue[lng] = [];
+
+          const pickedEn = shuffleArray(rawEnWords).slice(0, 10);
+          const prof = state.profiles[lng];
+          const activeLvl = prof.activeCefr || prof.cefr || 'B1';
+          let added = 0;
+
+          for (let i = 0; i < pickedEn.length && added < 6; i++) {
+            const enWord = pickedEn[i];
+            let targetPhrase = enWord;
+
+            if (lng === 'cz') {
+              try {
+                const csRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(enWord)}&langpair=en|cs`);
+                if (csRes.ok) {
+                  const csJson = await csRes.json();
+                  const csTxt = sanitizeToExpression(csJson?.responseData?.translatedText || '');
+                  if (csTxt && csTxt.toLowerCase() !== enWord && !csTxt.includes('MYMEMORY')) {
+                    targetPhrase = csTxt.toLowerCase();
+                  } else {
+                    continue;
+                  }
+                } else {
+                  continue;
+                }
+              } catch {
+                continue;
+              }
+            }
+
+            if (isDiscoveryExcluded(targetPhrase, lng)) continue;
+            if (state.wordQueue[lng].some((q) => normalize(q.phrase) === normalize(targetPhrase))) continue;
+
+            const ukrMeaning = await translateToUkrainianFree(targetPhrase, lng);
+            if (!ukrMeaning || !/[а-яіїєґА-ЯІЇЄҐ]/.test(ukrMeaning)) continue;
+
+            const exSentence = lng === 'cz'
+              ? `V běžné situaci se slovo „${targetPhrase}“ používá velmi často.`
+              : `In everyday communication, the word "${targetPhrase}" is very practical.`;
+
+            state.wordQueue[lng].push({
+              id: `free-net-${Date.now()}-${added}`,
+              lang: lng,
+              category: d.category === 'all' ? 'work' : d.category,
+              microTopic: d.microTopic,
+              level: activeLvl,
+              register: d.speechStyle || 'neutral',
+              phrase: targetPhrase,
+              ukr: ukrMeaning.toLowerCase(),
+              distractors: ['інший варіант перекладу', 'протилежне за змістом слово'],
+              example: exSentence,
+              grammarNote: buildLinguisticHint(targetPhrase, lng)
+            });
+            added += 1;
+          }
+
+          saveState();
+          return state.wordQueue[lng].length > 0;
+        } catch {
+          return false;
+        } finally {
+          d.bgFetching = false;
+          d.loadingAi = false;
+          render();
+        }
+      }
+
       async function fetchBatchWordsFromAI(lng, isBackground = false) {
         const key = (state.apiKey || '').trim();
         if (!key) return false;
@@ -2329,8 +2764,9 @@
         const styleObj = SPEECH_STYLES.find((s) => s.id === d.speechStyle) || SPEECH_STYLES[1];
 
         const seenList = (state.seenWords?.[lng] || []).slice(-150);
+        const sessionShown = (d.shownPhrases || []).slice(-100);
         const queueNorms = (state.wordQueue?.[lng] || []).map((x) => normalize(x.phrase));
-        const blacklist = Array.from(new Set([...seenList, ...queueNorms])).slice(-150).join(', ');
+        const blacklist = Array.from(new Set([...seenList, ...sessionShown, ...queueNorms])).slice(-180).join(', ');
 
         try {
           const systemPrompt = `You are a lexicographer creating vocabulary flashcards for a native Ukrainian speaker learning ${targetName} (CEFR ${activeLvl}). Never use Russian.
@@ -2355,7 +2791,7 @@ Return ONLY a strict JSON array without any introductory text:
             if (!rawItem || !rawItem.phrase || !rawItem.ukr) return;
             const cleanPhrase = sanitizeToExpression(rawItem.phrase);
             const norm = normalize(cleanPhrase);
-            if (!norm || existingQueueSet.has(norm) || isWordKnownOrRejected(cleanPhrase, lng)) return;
+            if (!norm || existingQueueSet.has(norm) || isDiscoveryExcluded(cleanPhrase, lng)) return;
             existingQueueSet.add(norm);
             state.wordQueue[lng].push({
               id: `ai-batch-${Date.now()}-${idx}`,
@@ -2392,9 +2828,10 @@ Return ONLY a strict JSON array without any introductory text:
         d.selectedOption = null;
         d.answered = false;
         d.isCorrect = false;
+        d.loadingAi = false;
 
         if (!Array.isArray(state.wordQueue[lng])) state.wordQueue[lng] = [];
-        state.wordQueue[lng] = state.wordQueue[lng].filter((w) => !isWordKnownOrRejected(w.phrase, lng));
+        state.wordQueue[lng] = state.wordQueue[lng].filter((w) => !isDiscoveryExcluded(w.phrase, lng));
 
         if ((state.apiKey || '').trim() && state.wordQueue[lng].length <= 5) {
           fetchBatchWordsFromAI(lng, state.wordQueue[lng].length > 0);
@@ -2402,6 +2839,7 @@ Return ONLY a strict JSON array without any introductory text:
 
         if (state.wordQueue[lng].length > 0) {
           const nextQueued = state.wordQueue[lng].shift();
+          markDiscoveryShown(nextQueued.phrase);
           saveState();
           d.currentItem = nextQueued;
           const safeDistractors = ensureUkrainianDistractors(nextQueued.distractors);
@@ -2414,6 +2852,7 @@ Return ONLY a strict JSON array without any introductory text:
           const fetched = await fetchBatchWordsFromAI(lng, false);
           if (fetched && state.wordQueue[lng].length > 0) {
             const nextQueued = state.wordQueue[lng].shift();
+            markDiscoveryShown(nextQueued.phrase);
             saveState();
             d.currentItem = nextQueued;
             const safeDistractors = ensureUkrainianDistractors(nextQueued.distractors);
@@ -2425,11 +2864,50 @@ Return ONLY a strict JSON array without any introductory text:
 
         const bagItem = drawNextFromDiscoveryBag(lng, d.category, d.microTopic, d.speechStyle);
         if (bagItem) {
+          markDiscoveryShown(bagItem.phrase);
           d.currentItem = bagItem;
           const safeDistractors = ensureUkrainianDistractors(bagItem.distractors);
           d.options = [...shuffleArray([bagItem.ukr, ...safeDistractors]), t.dontKnowBtn];
           render();
           return;
+        }
+
+        const fallbackItem = getFallbackDiscoveryItem(lng, d);
+        if (fallbackItem) {
+          markDiscoveryShown(fallbackItem.phrase);
+          d.currentItem = fallbackItem;
+          const safeDistractors = ensureUkrainianDistractors(fallbackItem.distractors);
+          d.options = [...shuffleArray([fallbackItem.ukr, ...safeDistractors]), t.dontKnowBtn];
+          render();
+          return;
+        }
+
+        // Built-in pool exhausted: fetch fresh words online via free dictionary + translator
+        const freeFetched = await fetchFreeOnlineWordBatch(lng);
+        if (freeFetched && state.wordQueue[lng].length > 0) {
+          const nextFree = state.wordQueue[lng].shift();
+          markDiscoveryShown(nextFree.phrase);
+          saveState();
+          d.currentItem = nextFree;
+          const safeDistractors = ensureUkrainianDistractors(nextFree.distractors);
+          d.options = [...shuffleArray([nextFree.ukr, ...safeDistractors]), t.dontKnowBtn];
+          render();
+          return;
+        }
+
+        // Offline fallback: recycle words not yet accepted into cards or explicitly rejected
+        if ((d.shownPhrases || []).length > 0) {
+          d.shownPhrases = [];
+          refillDiscoveryBag(lng, d.category, false);
+          const recycledItem = drawNextFromDiscoveryBag(lng, d.category, d.microTopic, d.speechStyle);
+          if (recycledItem) {
+            markDiscoveryShown(recycledItem.phrase);
+            d.currentItem = recycledItem;
+            const safeDistractors = ensureUkrainianDistractors(recycledItem.distractors);
+            d.options = [...shuffleArray([recycledItem.ukr, ...safeDistractors]), t.dontKnowBtn];
+            showToast('Prošla jsi všechna dostupná slova — vracím nezařazené výrazy k druhému kolu.');
+            return;
+          }
         }
 
         d.currentItem = null;
@@ -2533,11 +3011,11 @@ Return ONLY a strict JSON array without any introductory text:
                 ${d.loadingAi ? `
                   <div class="py-12 text-center space-y-2">
                     <div class="text-2xl animate-spin inline-block">⏳</div>
-                    <p class="text-sm font-semibold text-slate-500">Generuji balíček 28 nových slov pro úroveň ${activeLevel || 'B1'}…</p>
+                    <p class="text-sm font-semibold text-slate-500">Načítám další nová slova pro úroveň ${activeLevel || 'B1'}…</p>
                   </div>
                 ` : !item ? `
                   <div class="py-8 text-center space-y-3">
-                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Všechna vestavěná slova v této kategorii už jsou v tvém registru.</p>
+                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Všechna dostupná slova v této kategorii už jsou v tvém registru.</p>
                     <button type="button" id="btn-refill-bag" class="tap-target px-5 py-3 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">
                       🔄 Obnovit výběr nebo vložit vlastní text níže
                     </button>
@@ -2615,6 +3093,7 @@ Return ONLY a strict JSON array without any introductory text:
                 `}
               </div>
 
+              <!-- CONTEXT WORD PICKER FROM REAL TEXT (ACCEPT OR REJECT EACH WORD) -->
               <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <h4 class="font-extrabold text-sm">📄 ${t.clipboardExtractTitle}</h4>
@@ -2623,35 +3102,51 @@ Return ONLY a strict JSON array without any introductory text:
                   </button>
                 </div>
 
-                <button type="button" id="btn-paste-clipboard"
-                  class="tap-target w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-                  ${t.pasteClipboardBtn}
+                <button type="button" id="btn-paste-clipboard" ${te.translating ? 'disabled' : ''}
+                  class="tap-target w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                  ${te.translating ? '⏳ Hledám a překládám nová slova z kontextu...' : t.pasteClipboardBtn}
                 </button>
 
                 ${te.open ? `
                   <div class="space-y-3 pt-1">
                     <textarea id="inp-extractor-text" rows="3" placeholder="${t.textExtractorPlaceholder}"
                       class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">${escapeHtml(te.rawText)}</textarea>
-                    <button type="button" id="btn-run-text-extract"
-                      class="tap-target w-full py-3 rounded-2xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs sm:text-sm">
-                      ${t.extractFromTextBtn}
+                    <button type="button" id="btn-run-text-extract" ${te.translating ? 'disabled' : ''}
+                      class="tap-target w-full py-3 rounded-2xl bg-slate-900 dark:bg-slate-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm">
+                      ${te.translating ? '⏳ Překládám...' : t.extractFromTextBtn}
                     </button>
 
                     ${te.candidates.length > 0 ? `
-                      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-                        <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Nalezeno ${te.candidates.length} nových slov (nejsou v registru):</p>
+                      <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                          Nalezeno ${te.candidates.length} nových slov z kontextu — u každého zvol Přijmout nebo Odmítnout:
+                        </p>
                         ${te.candidates.map((cand, cIdx) => {
-                          const isAdded = te.addedIndices.includes(cIdx);
+                          const decision = te.decided[cIdx];
                           return `
-                            <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 flex items-center justify-between gap-3">
-                              <div class="min-w-0 flex-1">
-                                <p class="font-extrabold text-sm text-indigo-700 dark:text-indigo-300">${escapeHtml(cand.phrase)}</p>
-                                <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5">„${escapeHtml(cand.contextSentence)}“</p>
+                            <div class="p-3.5 rounded-2xl border transition ${decision === 'accepted' ? 'border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/30' : decision === 'rejected' ? 'border-slate-200 dark:border-slate-800 opacity-50' : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60'} space-y-2">
+                              <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                  <p class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(cand.phrase)}</p>
+                                  <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                                    🇺🇦 ${escapeHtml(cand.ukr || 'Překlad není k dispozici')}
+                                  </p>
+                                </div>
+                                ${renderAudioButtons(cand.phrase, lng)}
                               </div>
-                              <button type="button" data-add-extracted="${cIdx}" ${isAdded ? 'disabled' : ''}
-                                class="tap-target shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isAdded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
-                                ${isAdded ? '✓ Přidáno' : '+ Do fronty'}
-                              </button>
+                              <p class="text-xs text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 p-2 rounded-xl">
+                                Kontext: „${escapeHtml(cand.contextSentence)}“
+                              </p>
+                              <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button type="button" data-decide-extracted="${cIdx}:reject" ${decision ? 'disabled' : ''}
+                                  class="tap-target py-2 px-3 rounded-xl text-xs font-extrabold border transition ${decision === 'rejected' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100'}">
+                                  ${decision === 'rejected' ? '✕ Odmítnuto' : t.rejectCardBtn}
+                                </button>
+                                <button type="button" data-decide-extracted="${cIdx}:accept" ${decision ? 'disabled' : ''}
+                                  class="tap-target py-2 px-3 rounded-xl text-xs font-extrabold transition ${decision === 'accepted' ? 'bg-emerald-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+                                  ${decision === 'accepted' ? '✓ Přijato do SRS' : t.acceptCardBtn}
+                                </button>
+                              </div>
                             </div>
                           `;
                         }).join('')}
@@ -3044,622 +3539,55 @@ Return ONLY a strict JSON array without any introductory text:
             </div>
 
             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base">🛡 ${t.weakSpots}</h3>
-                ${prof.weakSpots.length > 0 ? `<button type="button" id="btn-drill-weak" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">${t.drillWeak} →</button>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-base">🔑 ${t.apiKeyTitle}</h3>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${state.apiKey ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'}">
+                  <span class="w-2 h-2 rounded-full ${state.apiKey ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                  ${state.apiKey ? 'Aktivní' : 'Offline režim'}
+                </span>
               </div>
-              ${prof.weakSpots.length === 0
-                ? `<p class="text-sm text-slate-500">Zatím bez zaznamenaných chyb. Každá chyba z cvičení se automaticky zařadí sem.</p>`
-                : prof.weakSpots.slice(0, 5).map((w) => `
-                  <div class="flex items-start justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-                    <div>
-                      <p class="text-sm font-bold">${escapeHtml(w.phrase)}</p>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(w.note)}</p>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold">${w.count}×</span>
-                  </div>
-                `).join('')
-              }
-            </div>
-          </div>
-        `;
-      }
-
-      function renderVideoAiTab() {
-        const t = UI[state.uiLang];
-        const lng = state.targetLang;
-        const v = view.video;
-        const rp = view.roleplay;
-        const ytId = parseYouTubeId(v.url);
-
-        return `
-          <div class="max-w-3xl mx-auto space-y-5">
-            <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800">
-              <button type="button" id="btn-sub-video" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'video' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
-                🎬 ${t.videoLabBtn}
-              </button>
-              <button type="button" id="btn-sub-roleplay" class="tap-target py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${view.subTab === 'roleplay' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">
-                💬 ${t.roleplayBtn}
-              </button>
-            </div>
-
-            ${view.subTab === 'video' ? `
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="text-xs font-bold uppercase text-slate-400">${t.ytUrlLabel}</label>
-                  <button type="button" id="btn-load-demo-video" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-                    ✨ ${t.loadDemoBtn}
-                  </button>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="inp-yt-url" type="url" value="${escapeHtml(v.url)}" placeholder="https://www.youtube.com/watch?v=..."
-                    class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-                  <button type="button" id="btn-fetch-yt-subs" ${v.fetchingSubs ? 'disabled' : ''}
-                    class="tap-target px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold shrink-0">
-                    ${v.fetchingSubs ? '⏳ Stahuji titulky...' : t.fetchSubsBtn}
-                  </button>
-                </div>
-
-                ${ytId ? `
-                  <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800">
-                    <iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" allowfullscreen></iframe>
-                  </div>
-                ` : ''}
-
-                <div>
-                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1">${t.ytTranscriptLabel}</label>
-                  <textarea id="inp-yt-transcript" rows="4" placeholder="0:00 ..."
-                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">${escapeHtml(v.transcript)}</textarea>
-                </div>
-
-                <button type="button" id="btn-extract-video" ${v.loading ? 'disabled' : ''}
-                  class="tap-target w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm">
-                  ${v.loading ? '⏳ Extrahuji 10 klíčových slov a výrazů...' : '✨ ' + t.extract10Btn}
+              <p class="text-xs text-slate-500 dark:text-slate-400">${t.apiKeyDesc}</p>
+              <div class="flex gap-2">
+                <input id="inp-api-key" type="${view.showApiKey ? 'text' : 'password'}" value="${escapeHtml(state.apiKey || '')}" placeholder="AIzaSy..."
+                  class="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono" />
+                <button type="button" id="btn-toggle-apikey" class="tap-target px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold shrink-0">
+                  ${view.showApiKey ? 'Skrýt' : 'Zobrazit'}
                 </button>
               </div>
-
-              ${v.lesson ? `
-                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-                  <div class="flex flex-wrap gap-1.5">
-                    ${[
-                      { id: 1, label: t.step1Label },
-                      { id: 2, label: t.step2Label },
-                      { id: 3, label: t.step3Label }
-                    ].map((st) => `
-                      <button type="button" data-vstep="${st.id}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${v.step === st.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
-                        ${st.label}
-                      </button>
-                    `).join('')}
-                  </div>
-
-                  ${v.step === 1 ? `
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-                      <span class="text-xs font-semibold text-slate-500">Vyber u každého slova, zda ho chceš přidat do slovníku:</span>
-                      <div class="flex gap-1.5">
-                        <button type="button" id="btn-vsel-all" class="tap-target px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Vybrat vše</button>
-                        <button type="button" id="btn-vsel-none" class="tap-target px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Zrušit výběr</button>
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      ${v.lesson.words.map((w, i) => {
-                        const alreadySaved = isWordKnownOrRejected(w.phrase, lng);
-                        const isChecked = v.selected.includes(i);
-                        return `
-                          <div class="p-3.5 rounded-2xl border transition ${isChecked ? 'border-emerald-400 dark:border-emerald-700 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 opacity-75'} space-y-2">
-                            <div class="flex items-start justify-between gap-2">
-                              <div>
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                  <p class="font-bold text-sm">${escapeHtml(w.phrase)}</p>
-                                  ${alreadySaved ? `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold">V registru</span>` : ''}
-                                </div>
-                                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(w.ukr)}</p>
-                              </div>
-                              ${renderAudioButtons(w.phrase, lng)}
-                            </div>
-                            <p class="text-xs text-slate-600 dark:text-slate-300">Kontext: „${escapeHtml(w.example)}“</p>
-                            <p class="text-[11px] text-slate-400">${escapeHtml(w.grammarNote)}</p>
-                            <div class="pt-1 flex items-center gap-2">
-                              <button type="button" data-vsel-set="${i}:1"
-                                class="tap-target flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition ${isChecked ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                                ✓ Přidat do slovníku
-                              </button>
-                              <button type="button" data-vsel-set="${i}:0"
-                                class="tap-target flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition ${!isChecked ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                                ✕ Nepřidávat
-                              </button>
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                    <button type="button" id="btn-save-video-srs" ${v.selected.length === 0 ? 'disabled' : ''} class="tap-target px-5 py-3 rounded-xl bg-emerald-600 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">
-                      ${t.saveSelectedSrs} (${v.selected.length})
-                    </button>
-                  ` : ''}
-
-                  ${v.step === 2 ? `
-                    <div class="space-y-3">
-                      ${v.lesson.words.map((w, i) => {
-                        const val = v.clozeInputs[i] || '';
-                        const ok = v.clozeChecked && isFuzzyMatch(val, w.clozeAnswer);
-                        const hyper = v.clozeChecked && !ok && v.clozeConf[i] === 'certain';
-                        const gapSentence = w.clozeSentence.includes('___')
-                          ? w.clozeSentence.replace('___', `___ [${w.ukr}]`)
-                          : `${w.clozeSentence} (___ [${w.ukr}])`;
-                        return `
-                          <div class="p-3.5 rounded-2xl border ${hyper ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50'} space-y-2">
-                            <p class="text-sm font-semibold">${escapeHtml(gapSentence)}</p>
-                            <div class="flex items-center gap-2">
-                              <input type="text" data-vcloze="${i}" value="${escapeHtml(val)}" placeholder="Doplň výraz..."
-                                class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
-                              ${v.clozeChecked ? `<span class="text-xs font-bold px-2 py-1 rounded-lg ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">${ok ? 'OK' : escapeHtml(w.clozeAnswer)}</span>` : ''}
-                            </div>
-                            ${!v.clozeChecked ? `
-                              <div class="grid grid-cols-3 gap-1">
-                                ${['guess', 'likely', 'certain'].map((cid) => `
-                                  <button type="button" data-vconf="${i}:${cid}" class="tap-target py-1.5 rounded-lg text-[11px] font-bold border ${(v.clozeConf[i] || 'likely') === cid ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">
-                                    ${cid === 'guess' ? t.confGuess : cid === 'likely' ? t.confLikely : t.confCertain}
-                                  </button>
-                                `).join('')}
-                              </div>
-                            ` : hyper ? `<p class="text-xs font-bold text-amber-800 dark:text-amber-200">⚠️ ${t.hypercorrectionTitle}</p>` : ''}
-                          </div>
-                        `;
-                      }).join('')}
-                      <button type="button" id="btn-check-vcloze" class="tap-target px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
-                    </div>
-                  ` : ''}
-
-                  ${v.step === 3 ? `
-                    <div class="space-y-3">
-                      ${v.lesson.translations.map((tr, i) => {
-                        const res = v.transResults[i];
-                        return `
-                          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-                            <p class="text-sm font-bold">${i + 1}. Přelož výraz (UKR): ${escapeHtml(tr.ukr)}</p>
-                            <input type="text" data-vtrans="${i}" value="${escapeHtml(v.transInputs[i] || '')}" placeholder="Napiš přeložený výraz..."
-                              class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
-                            ${res ? `<p class="text-xs font-semibold ${res.ok ? 'text-emerald-600' : 'text-amber-700 dark:text-amber-300'}">${res.ok ? '✓ Přesné' : 'Vzor: ' + escapeHtml(tr.expected)}</p>` : ''}
-                          </div>
-                        `;
-                      }).join('')}
-                      <div class="flex flex-wrap gap-2">
-                        <button type="button" id="btn-check-vtrans" class="tap-target px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">${t.checkBtn}</button>
-                        <button type="button" id="btn-save-video-srs" class="tap-target px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">${t.saveSelectedSrs} (${v.selected.length})</button>
-                      </div>
-                    </div>
-                  ` : ''}
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="sel-ai-model" class="flex-1 tap-target rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs sm:text-sm font-semibold">
+                  ${AVAILABLE_MODELS.map((m) => `<option value="${m.id}" ${(state.aiModel || GEMINI_MODEL) === m.id ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+                </select>
+                <button type="button" id="btn-save-apikey" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">${t.saveKeyBtn}</button>
+                <button type="button" id="btn-test-apikey" ${view.apiTesting ? 'disabled' : ''} class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold shrink-0">
+                  ${view.apiTesting ? 'Testuji…' : 'Otestovat'}
+                </button>
+              </div>
+              ${view.apiTestStatus ? `
+                <div class="rounded-xl border p-3 text-xs font-semibold ${view.apiTestStatus.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200' : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'}">
+                  ${escapeHtml(view.apiTestStatus.message)}
                 </div>
               ` : ''}
-            ` : `
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-                <div>
-                  <p class="text-xs font-bold uppercase text-slate-400 mb-2">${t.roleplayScenarioLabel}</p>
-                  <div class="flex flex-wrap gap-2">
-                    ${ROLEPLAY_SCENARIOS.map((sc) => `
-                      <button type="button" data-rpsc="${sc.id}" class="tap-target px-3 py-2 rounded-xl text-xs font-bold border transition ${!rp.isCustom && rp.scenarioId === sc.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
-                        ${escapeHtml(sc[state.uiLang] || sc.cz)}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">🎭 ${t.customScenarioLabel}</label>
-                  <div class="flex flex-col sm:flex-row gap-2">
-                    <input id="inp-rp-custom" type="text" value="${escapeHtml(rp.customScenarioText)}" placeholder="${t.customScenarioPlaceholder}"
-                      class="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs sm:text-sm" />
-                    <button type="button" id="btn-start-custom-rp" ${rp.sending ? 'disabled' : ''}
-                      class="tap-target px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold shrink-0">
-                      ${t.startCustomScenarioBtn}
-                    </button>
-                  </div>
-                </div>
-
-                <div class="space-y-3 max-h-96 overflow-y-auto p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-                  ${rp.messages.map((m, idx) => m.role === 'user' ? `
-                    <div class="flex justify-end">
-                      <div class="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-sm">
-                        ${escapeHtml(m.text)}
-                      </div>
-                    </div>
-                  ` : `
-                    <div class="space-y-2 max-w-[92%]">
-                      <div class="p-3.5 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">${t.mentorReply}</span>
-                          ${renderAudioButtons(m.reply, lng)}
-                        </div>
-                        <p class="text-sm">${escapeHtml(m.reply)}</p>
-                      </div>
-                      ${m.corrections ? `
-                        <div class="p-3 rounded-2xl border ${m.hasError ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'} text-xs space-y-1.5">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold">${m.hasError ? '✏️ ' + t.mentorFix : '✓ Bez chyb'}</span>
-                            <button type="button" data-rpsave="${idx}" class="tap-target px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">${t.addToSrs}</button>
-                          </div>
-                          ${m.corrections.map((c) => `
-                            <div>
-                              <p><span class="line-through opacity-70">${escapeHtml(c.original)}</span> → <strong class="text-emerald-700 dark:text-emerald-300">${escapeHtml(c.fix)}</strong></p>
-                              <p class="text-slate-600 dark:text-slate-300">${escapeHtml(c.rule)}</p>
-                            </div>
-                          `).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-
-                <form id="form-roleplay" class="flex gap-2">
-                  <input id="inp-rp-msg" type="text" value="${escapeHtml(rp.input)}" placeholder="${t.roleplayInputPlaceholder}"
-                    class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-                  <button type="button" id="btn-rp-mic" class="tap-target p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 ${view.listening ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800'}">🎤</button>
-                  <button type="submit" ${rp.sending ? 'disabled' : ''} class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold">${t.sendBtn}</button>
-                </form>
-              </div>
-            `}
-          </div>
-        `;
-      }
-
-      function renderLibraryTab() {
-        const t = UI[state.uiLang];
-        const lng = state.targetLang;
-        const q = view.library.search.trim().toLowerCase();
-        const filtered = state.cards.filter((c) => {
-          if (c.lang !== lng) return false;
-          if (view.library.cat !== 'all' && c.category !== view.library.cat) return false;
-          if (view.library.status !== 'all' && c.status !== view.library.status) return false;
-          if (q && !`${c.phrase} ${c.ukr} ${c.example} ${c.grammarNote}`.toLowerCase().includes(q)) return false;
-          return true;
-        });
-
-        return `
-          <div class="max-w-4xl mx-auto space-y-4">
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
-              <input id="inp-lib-search" type="text" value="${escapeHtml(view.library.search)}" placeholder="${t.searchPlaceholder}"
-                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-libcat="all" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t.allFilter}</button>
-                ${CATEGORIES.map((c) => `
-                  <button type="button" data-libcat="${c.id}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold ${view.library.cat === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
-                    ${escapeHtml(c[state.uiLang] || c.cz)}
-                  </button>
-                `).join('')}
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div class="flex gap-1.5">
-                  ${[
-                    { id: 'all', label: t.allFilter },
-                    { id: 'new', label: t.newFilter },
-                    { id: 'learning', label: t.learningFilter },
-                    { id: 'mastered', label: t.masteredFilter }
-                  ].map((st) => `
-                    <button type="button" data-libstat="${st.id}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-bold ${view.library.status === st.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'text-slate-500'}">
-                      ${st.label}
-                    </button>
-                  `).join('')}
-                </div>
-                <span class="text-xs font-semibold text-slate-400">${filtered.length} karet</span>
-              </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${filtered.map((c) => {
-                const catObj = CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0];
-                return `
-                  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
-                    <div class="flex items-start gap-3">
-                      <div class="w-14 h-14 shrink-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">${sanitizeSvg(c.svg, c.category)}</div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-start justify-between gap-2">
-                          <h4 class="font-bold text-sm sm:text-base">${escapeHtml(c.phrase)}</h4>
-                          <span class="shrink-0 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${c.level || 'B1'}</span>
-                        </div>
-                        <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">${escapeHtml(c.ukr)}</p>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5">Kontext: „${escapeHtml(c.example)}“</p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">${escapeHtml(c.grammarNote)}</p>
-                      </div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        ${renderAudioButtons(c.phrase, c.lang)}
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${catObj.badge}">${escapeHtml(catObj[state.uiLang] || catObj.cz)}</span>
-                        ${renderRegisterBadge(c.register, t)}
-                      </div>
-                      <button type="button" data-delcard="${c.id}" class="tap-target p-2 rounded-lg text-slate-400 hover:text-amber-600" title="Smazat">🗑️</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      function renderCefrLevelSelector(lng, inspectedLvl, t) {
-        const prof = state.profiles[lng];
-        const activeLvl = prof.activeCefr || prof.cefr || 'B1';
-        const testedLvl = prof.cefr;
-        const currentInspect = CEFR_LEVELS.includes(inspectedLvl) ? inspectedLvl : activeLvl;
-        const descObj = CEFR_DESCRIPTORS[lng]?.[currentInspect]?.[state.uiLang] || CEFR_DESCRIPTORS[lng]?.[currentInspect]?.cz;
-
-        return `
-          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-            <div class="space-y-1">
-              <h3 class="text-base sm:text-lg font-extrabold">🎓 ${t.levelSelectorTitle} (${lng.toUpperCase()})</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${t.levelSelectorSubtitle}</p>
-            </div>
-
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-              ${CEFR_LEVELS.map((lvl) => {
-                const isInspected = currentInspect === lvl;
-                const isActive = activeLvl === lvl;
-                const isTested = testedLvl === lvl;
-                return `
-                  <button type="button" data-inspectlvl="${lng}:${lvl}"
-                    class="tap-target relative p-2.5 rounded-2xl border text-center transition ${isInspected
-                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 ring-2 ring-indigo-500/30'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400'}">
-                    <div class="text-base font-black ${isInspected ? 'text-indigo-700 dark:text-indigo-300' : ''}">${lvl}</div>
-                    <div class="mt-1 flex flex-col items-center gap-0.5 min-h-[26px]">
-                      ${isActive ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold leading-none">${t.badgeActiveNow}</span>` : ''}
-                      ${isTested ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold leading-none">${t.badgeFromTest}</span>` : ''}
-                    </div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            ${descObj ? `
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h4 class="font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300">${escapeHtml(descObj.title)}</h4>
-                  ${activeLvl === currentInspect
-                    ? `<span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">✓ ${t.badgeActiveNow}</span>`
-                    : `<button type="button" data-setactivelvl="${lng}:${currentInspect}"
-                        class="tap-target px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-                        ${t.selectThisLevelBtn} (${currentInspect})
-                      </button>`
-                  }
-                </div>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">${t.levelRequirementsLabel}</p>
-                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-                  ${descObj.reqs.map((r) => `
-                    <li class="flex items-start gap-2">
-                      <span class="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">✓</span>
-                      <span>${escapeHtml(r)}</span>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      function renderProfileTab() {
-        const t = UI[state.uiLang];
-        const lng = state.targetLang;
-        const prof = state.profiles[lng];
-
-        if (view.test.result) {
-          const r = view.test.result;
-          const resProf = state.profiles[r.lang] || prof;
-          const activeLvl = resProf.activeCefr || r.cefr;
-          return `
-            <div class="max-w-3xl mx-auto space-y-5">
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-7 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-                  <div>
-                    <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">${t.recapTitle} (${r.lang.toUpperCase()})</p>
-                    <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">${t.recapScoreLabel}: ${r.correctCount}/${r.totalCount} (${r.pct}%)</h2>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-center">
-                      <p class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-300">${t.recapMeasuredLevel}</p>
-                      <p class="text-2xl font-black text-indigo-700 dark:text-indigo-300">${r.cefr}</p>
-                    </div>
-                    <div class="px-4 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-center">
-                      <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">${t.recapActiveLevel}</p>
-                      <p class="text-2xl font-black text-emerald-700 dark:text-emerald-300">${activeLvl}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5">
-                  <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">${t.recapWeakTitle}:</p>
-                  <ul class="list-disc pl-5 text-sm space-y-1">
-                    ${r.weakAreas.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}
-                  </ul>
-                </div>
-
-                ${r.hyperErrors.length > 0 ? `
-                  <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-400 space-y-2">
-                    <p class="text-xs font-extrabold text-amber-900 dark:text-amber-200">⚠️ ${t.recapHyperTitle}: ${r.hyperErrors.length}</p>
-                    ${r.hyperErrors.map((h) => `<p class="text-xs"><strong>${escapeHtml(h.area)}:</strong> ${escapeHtml(h.rule)}</p>`).join('')}
-                  </div>
-                ` : ''}
-
-                <div class="space-y-2.5">
-                  <button type="button" id="btn-toggle-recap-details"
-                    class="tap-target w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-between">
-                    <span>📋 ${t.recapReviewToggle}</span>
-                    <span>${view.test.showDetails ? '▲' : '▼'}</span>
-                  </button>
-
-                  ${view.test.showDetails ? `
-                    <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-                      ${r.breakdown.map((b, idx) => `
-                        <div class="p-3 rounded-2xl border text-xs space-y-1 ${b.ok ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900' : 'bg-amber-50/60 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800'}">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold">${idx + 1}. [${b.level}] ${escapeHtml(b.area)}</span>
-                            <span class="font-extrabold ${b.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-300'}">${b.ok ? '✓ OK' : '✗ Chyba'}</span>
-                          </div>
-                          <p class="text-slate-700 dark:text-slate-300">${escapeHtml(b.prompt)}</p>
-                          <p>${t.recapYourAnswer}: <strong>${escapeHtml(b.userVal || '—')}</strong> ${!b.ok ? `| ${t.recapCorrectAnswer}: <strong class="text-emerald-700 dark:text-emerald-300">${escapeHtml(b.expected)}</strong>` : ''}</p>
-                          <p class="text-slate-500 dark:text-slate-400">${escapeHtml(b.rule)}</p>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-
-                <div class="flex flex-wrap gap-2.5 pt-2">
-                  <button type="button" data-starttest="${r.lang}" class="tap-target px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs sm:text-sm font-bold">
-                    🔄 ${t.retakeTestBtn}
-                  </button>
-                  <button type="button" id="btn-close-test-result" class="tap-target flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm">
-                    ${t.continueWithLevelBtn} (${activeLvl}) →
-                  </button>
-                </div>
-              </div>
-
-              ${renderCefrLevelSelector(r.lang, view.test.inspectedLevel, t)}
-            </div>
-          `;
-        }
-
-        if (view.test.activeLang && !view.test.result) {
-          const qs = view.test.questions;
-          const q = qs[view.test.idx];
-          const isLastQuestion = view.test.idx === qs.length - 1;
-          const pct = Math.round(((view.test.idx + 1) / qs.length) * 100);
-          return `
-            <div class="max-w-xl mx-auto space-y-5">
-              <div class="flex items-center gap-3">
-                <button type="button" id="btn-cancel-test" class="tap-target p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">✕</button>
-                <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
-                </div>
-                <span class="text-xs font-bold text-slate-500">${view.test.idx + 1} / ${qs.length}</span>
-              </div>
-
-              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-5">
-                <div class="flex items-center justify-between">
-                  <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
-                    ${view.test.activeLang.toUpperCase()} • ${q.level}
-                  </span>
-                  <span class="text-xs text-slate-400">${escapeHtml(q.area)}</span>
-                </div>
-
-                <h3 class="text-lg font-bold">${escapeHtml(q.prompt)}</h3>
-
-                ${q.type === 'mcq' ? `
-                  <div class="space-y-2">
-                    ${q.options.map((opt) => `
-                      <button type="button" data-testopt="${escapeHtml(opt)}"
-                        class="tap-target w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold transition ${view.test.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'}">
-                        ${escapeHtml(opt)}
-                      </button>
-                    `).join('')}
-                  </div>
-                ` : `
-                  <input id="inp-test-open" type="text" value="${escapeHtml(view.test.currentVal)}" placeholder="Napiš odpověď..."
-                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-3 text-sm" />
-                `}
-
-                <div class="space-y-1.5">
-                  <p class="text-xs font-semibold text-slate-500">${t.confidenceTitle}</p>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    ${[
-                      { id: 'guess', label: t.confGuess },
-                      { id: 'likely', label: t.confLikely },
-                      { id: 'certain', label: t.confCertain }
-                    ].map((c) => `
-                      <button type="button" data-testconf="${c.id}"
-                        class="tap-target py-2 rounded-xl text-xs font-bold border ${view.test.confidence === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
-                        ${c.label}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <button type="button" id="btn-test-next" ${view.test.currentVal.trim() ? '' : 'disabled'}
-                  class="tap-target w-full py-3.5 rounded-xl ${isLastQuestion ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-40 text-white font-extrabold text-sm transition">
-                  ${isLastQuestion ? '✓ ' + t.evaluateTestBtn : t.nextBtn + ' →'}
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
-        const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
-          const key = d.toISOString().slice(0, 10);
-          const lbl = d.toLocaleDateString(state.uiLang === 'ukr' ? 'uk-UA' : state.uiLang === 'en' ? 'en-US' : 'cs-CZ', { weekday: 'short' }).slice(0, 2);
-          days.push({ key, lbl, val: prof.dailyLog?.[key] || 0 });
-        }
-        const maxVal = Math.max(8, ...days.map((d) => d.val));
-        const svgBars = days.map((d, idx) => {
-          const h = Math.max(6, Math.round((d.val / maxVal) * 74));
-          const x = 18 + idx * 46;
-          const y = 94 - h;
-          return `
-            <rect x="${x}" y="${y}" width="26" height="${h}" rx="7" fill="${d.val > 0 ? '#4F46E5' : '#CBD5E1'}"></rect>
-            ${d.val > 0 ? `<text x="${x + 13}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">${d.val}</text>` : ''}
-            <text x="${x + 13}" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">${d.lbl}</text>
-          `;
-        }).join('');
-
-        return `
-          <div class="max-w-3xl mx-auto space-y-5">
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-              <h2 class="text-lg font-extrabold">🎯 ${t.testSectionTitle}</h2>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${(['cz', 'en']).map((l) => {
-                  const p = state.profiles[l];
-                  const activeL = p.activeCefr || p.cefr;
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+              <h3 class="font-bold text-base">🧠 Kalibrace sebevědomí (${lng.toUpperCase()})</h3>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${[
+                  { id: 'guess', label: t.confGuess },
+                  { id: 'likely', label: t.confLikely },
+                  { id: 'certain', label: t.confCertain }
+                ].map((c) => {
+                  const st = prof.calibration?.[c.id] || { ok: 0, total: 0 };
+                  const p = st.total > 0 ? Math.round((st.ok / st.total) * 100) : null;
                   return `
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-sm">${l === 'cz' ? 'Čeština (CZ)' : 'English (EN)'}</span>
-                        <div class="flex items-center gap-1.5">
-                          ${p.cefr ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">${t.badgeFromTest}: ${p.cefr}</span>` : ''}
-                          <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">${activeL || 'Netestováno'}</span>
-                        </div>
-                      </div>
-                      ${p.weakAreas?.length ? `<p class="text-xs text-slate-500">Slabá místa: ${escapeHtml(p.weakAreas.join(' • '))}</p>` : ''}
-                      <button type="button" data-starttest="${l}" class="tap-target w-full py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-indigo-500 text-xs font-bold">
-                        ${p.cefr ? t.retakeTestBtn + ' (' + l.toUpperCase() + ')' : t.startTestBtn + ' ' + l.toUpperCase()}
-                      </button>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-center space-y-1">
+                      <p class="text-[11px] font-bold text-slate-500">${c.label}</p>
+                      <p class="text-xl font-black ${c.id === 'certain' && p !== null && p < 80 ? 'text-amber-600' : 'text-indigo-600 dark:text-indigo-400'}">${p === null ? '—' : p + '%'}</p>
+                      <p class="text-[10px] text-slate-400">${st.ok}/${st.total}</p>
                     </div>
                   `;
                 }).join('')}
-              </div>
-
-              ${prof.testHistory?.length > 0 ? `
-                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                  <p class="text-xs font-bold uppercase text-slate-400">${t.testHistoryTitle} (${lng.toUpperCase()})</p>
-                  <div class="flex flex-wrap gap-2">
-                    ${prof.testHistory.slice(0, 8).map((h) => `
-                      <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
-                        ${escapeHtml(h.date)} • <strong>${h.cefr}</strong> (${h.pct}%)
-                      </span>
-                    `).join('')}
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-
-            ${renderCefrLevelSelector(lng, view.test.inspectedLevel, t)}
-
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
-              <h3 class="font-bold text-base">📊 ${t.chartTitle} (${lng.toUpperCase()})</h3>
-              <svg viewBox="0 0 350 126" class="w-full h-36">${svgBars}</svg>
-            </div>
-
-            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
-              <h3 class="font-bold text-base">🔑 ${t.apiKeyTitle}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${t.apiKeyDesc}</p>
-              <div class="flex gap-2">
-                <input id="inp-api-key" type="password" value="${escapeHtml(state.apiKey || '')}" placeholder="AIzaSy..."
-                  class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
-                <button type="button" id="btn-save-apikey" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${t.saveKeyBtn}</button>
               </div>
             </div>
 
@@ -3692,12 +3620,12 @@ Return ONLY a strict JSON array without any introductory text:
 
               <div class="space-y-2">
                 <label class="block text-xs font-bold uppercase text-slate-400">${t.wordInputLabel}</label>
-                <div class="flex gap-2">
-                  <input id="inp-add-raw" type="text" value="${escapeHtml(f.raw)}" placeholder="např. ta úroveň, rozvaděč, P/E ratio..."
-                    class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="inp-add-raw" type="text" value="${escapeHtml(f.raw)}" placeholder="např. tailored, ta úroveň, rozvaděč..."
+                    class="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
                   <button type="button" id="btn-ai-autofill" ${f.loading ? 'disabled' : ''}
                     class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shrink-0">
-                    ${f.loading ? '...' : '✨ ' + t.aiAutoFillBtn}
+                    ${f.loading ? '⏳ Překládám...' : '✨ ' + t.aiAutoFillBtn}
                   </button>
                 </div>
                 ${f.statusMsg ? `<p class="text-xs text-indigo-600 dark:text-indigo-400">${escapeHtml(f.statusMsg)}</p>` : ''}
@@ -3706,7 +3634,7 @@ Return ONLY a strict JSON array without any introductory text:
 
               <div class="flex items-center gap-3">
                 <div class="w-16 h-16 shrink-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">${sanitizeSvg(f.svg, f.category)}</div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-0">
                   <label class="block text-xs font-bold text-slate-400 mb-1">${t.categoryLabel}</label>
                   <select id="sel-add-cat" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm">
                     ${CATEGORIES.map((c) => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${escapeHtml(c[state.uiLang] || c.cz)}</option>`).join('')}
@@ -3721,7 +3649,7 @@ Return ONLY a strict JSON array without any introductory text:
                   class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm" />
               </div>
 
-              <input id="inp-add-note" type="text" value="${escapeHtml(f.note)}" placeholder="Gramatický klíč / UKR→CZ past"
+              <input id="inp-add-note" type="text" value="${escapeHtml(f.note)}" placeholder="Gramatický klíč / нюанс вживання"
                 class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm" />
 
               <textarea id="inp-add-example" rows="2" placeholder="Vzorová věta jako kontext (neukládá se jako hlavní karta)"
@@ -3735,6 +3663,51 @@ Return ONLY a strict JSON array without any introductory text:
                 <button type="button" id="btn-save-add" class="tap-target px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">
                   ${t.acceptCardBtn}
                 </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderInstallModal() {
+        if (!view.installModalOpen) return '';
+        return `
+          <div id="install-modal-backdrop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+            <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-extrabold">📲 Instalace na telefon (GitHub Pages)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Přidej si LinguaFlow na plochu jako samostatnou aplikaci.</p>
+                </div>
+                <button type="button" id="btn-close-install" aria-label="Zavřít" class="tap-target px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+              </div>
+
+              ${deferredInstallPrompt ? `
+                <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3.5 flex items-center justify-between gap-3">
+                  <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Prohlížeč podporuje přímou instalaci jedním kliknutím.</span>
+                  <button type="button" id="btn-native-install" class="tap-target px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Nainstalovat</button>
+                </div>
+              ` : ''}
+
+              <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="font-bold text-slate-900 dark:text-white mb-0.5">Android (Chrome / Edge)</div>
+                  Otevři svou adresu na GitHub Pages → menu <strong>⋮</strong> → <strong>Přidat na plochu / Nainstalovat aplikaci</strong>.
+                </div>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="font-bold text-slate-900 dark:text-white mb-0.5">iPhone / iPad (Safari)</div>
+                  Otevři stránku v Safari → <strong>Sdílet</strong> → <strong>Přidat na plochu</strong>.
+                </div>
+              </div>
+
+              <div class="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Soubory pro GitHub repozitář (vedle index.html)</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-dlpwa="manifest" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ manifest.json</button>
+                  <button type="button" data-dlpwa="sw" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ sw.js</button>
+                  <button type="button" data-dlpwa="icon192" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ icon-192.png</button>
+                  <button type="button" data-dlpwa="icon512" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ icon-512.png</button>
+                </div>
               </div>
             </div>
           </div>
@@ -3780,6 +3753,10 @@ Return ONLY a strict JSON array without any introductory text:
               </div>
 
               <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="btn-open-install" title="Instalace na telefon / PWA soubory"
+                  class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold hover:border-indigo-500">
+                  📲
+                </button>
                 <button type="button" data-quickbackup="save" title="${t.saveProgressBtn}"
                   class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold hover:border-indigo-500">
                   💾
@@ -3798,6 +3775,8 @@ Return ONLY a strict JSON array without any introductory text:
                   <option value="ukr" ${state.uiLang === 'ukr' ? 'selected' : ''}>UI: UKR</option>
                   <option value="en" ${state.uiLang === 'en' ? 'selected' : ''}>UI: EN</option>
                 </select>
+
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${state.apiKey ? 'bg-emerald-500' : 'bg-amber-400'}" title="${state.apiKey ? 'Gemini API klíč je nastaven' : 'Offline režim — API klíč není nastaven'}"></span>
 
                 <button type="button" id="btn-theme" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
                   ${state.darkMode ? '☀️' : '🌙'}
@@ -3827,11 +3806,12 @@ Return ONLY a strict JSON array without any introductory text:
           </nav>
 
           ${renderAddWordModal()}
+          ${renderInstallModal()}
 
           <input id="inp-import-file" type="file" accept="application/json" class="hidden" />
 
           ${view.toast ? `
-            <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl">
+            <div aria-live="polite" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl">
               ${escapeHtml(view.toast)}
             </div>
           ` : ''}
@@ -3842,6 +3822,11 @@ Return ONLY a strict JSON array without any introductory text:
 
       function initRoleplayOpener() {
         view.roleplay.isCustom = false;
+        const savedHist = state.roleplayHistory?.[state.targetLang];
+        if (Array.isArray(savedHist) && savedHist.length > 0) {
+          view.roleplay.messages = savedHist;
+          return;
+        }
         const sc = ROLEPLAY_SCENARIOS.find((s) => s.id === view.roleplay.scenarioId) || ROLEPLAY_SCENARIOS[0];
         view.roleplay.messages = [
           { role: 'ai', reply: state.targetLang === 'cz' ? sc.openerCz : sc.openerEn }
@@ -3919,9 +3904,46 @@ Return ONLY a strict JSON array without any introductory text:
         view.session.poolLetters = shuffleArray(letterToks);
       }
 
+      async function autoFillAddWordForm(rawInput) {
+        const q = sanitizeToExpression(rawInput);
+        if (!q) return;
+        view.addForm.loading = true;
+        view.addForm.statusMsg = '';
+        render();
+        try {
+          const targetName = state.targetLang === 'cz' ? 'Czech' : 'English';
+          const res = await callGeminiAPI(
+            `You are a linguistics expert for a native Ukrainian speaker learning ${targetName}. Never use Russian. Return a single WORD or short COLLOCATION (1 to 3 words max, NEVER a full sentence) in "phrase". "ukr" and "note" must be strictly in Ukrainian. Return JSON: { "phrase": "...", "ukr": "...", "note": "...", "example": "...", "svg": "<svg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'>...</svg>" }`,
+            `Create study card data for word/expression: "${q}" (category: ${view.addForm.category}).`
+          );
+          view.addForm.phrase = sanitizeToExpression(res.phrase || q);
+          view.addForm.ukr = res.ukr || '';
+          view.addForm.note = res.note || '';
+          view.addForm.example = res.example || '';
+          view.addForm.svg = sanitizeSvg(res.svg, view.addForm.category);
+          view.addForm.statusMsg = '✓ Doplněno přes Gemini AI';
+        } catch {
+          const smart = await smartGenerateWordInfo(q, state.targetLang, view.addForm.category);
+          view.addForm.phrase = smart.phrase;
+          view.addForm.ukr = smart.ukr;
+          view.addForm.note = smart.note;
+          view.addForm.example = smart.example;
+          view.addForm.svg = smart.svg;
+          view.addForm.statusMsg = smart.source === 'auto-translate'
+            ? '✓ Přeloženo a doplněno automaticky'
+            : smart.source === 'built-in'
+            ? '✓ Nalezeno ve slovníku'
+            : 'Doplněno ze základní šablony (zkontroluj překlad)';
+        } finally {
+          view.addForm.loading = false;
+          render();
+        }
+      }
+
       function bindEvents() {
         document.querySelectorAll('[data-nav]').forEach((el) => {
           el.onclick = () => {
+            abortPendingRequests();
             view.tab = el.dataset.nav;
             if (view.tab === 'videoai' && view.roleplay.messages.length === 0) initRoleplayOpener();
             render();
@@ -3930,9 +3952,11 @@ Return ONLY a strict JSON array without any introductory text:
 
         document.querySelectorAll('[data-targetlang]').forEach((el) => {
           el.onclick = () => {
+            abortPendingRequests();
             state.targetLang = el.dataset.targetlang;
             view.session = null;
             view.discovery.active = false;
+            view.discovery.shownPhrases = [];
             view.video.lesson = null;
             initRoleplayOpener();
             saveState();
@@ -3997,7 +4021,11 @@ Return ONLY a strict JSON array without any introductory text:
         const btnRefillBag = document.getElementById('btn-refill-bag');
         if (btnRefillBag) {
           btnRefillBag.onclick = () => {
-            refillDiscoveryBag(state.targetLang, 'all');
+            const lng = state.targetLang;
+            state.rejectedWords[lng] = [];
+            view.discovery.shownPhrases = [];
+            refillDiscoveryBag(lng, view.discovery.category || 'all', true);
+            saveState();
             loadNextDiscoveryWord();
           };
         }
@@ -4068,6 +4096,7 @@ Return ONLY a strict JSON array without any introductory text:
           };
         }
 
+        // Context Word Picker from Real Text (Accept / Reject each word)
         const btnToggleExtractor = document.getElementById('btn-toggle-extractor');
         if (btnToggleExtractor) {
           btnToggleExtractor.onclick = () => {
@@ -4083,6 +4112,25 @@ Return ONLY a strict JSON array without any introductory text:
           };
         }
 
+        const runContextExtractionAndTranslate = async (rawSource) => {
+          const extracted = extractNewWordsFromRealText(rawSource, state.targetLang);
+          view.textExtractor.candidates = extracted;
+          view.textExtractor.decided = {};
+          if (!extracted.length) {
+            showToast('V tomto textu nejsou žádná nová neznámá slova.');
+            render();
+            return;
+          }
+          view.textExtractor.translating = true;
+          render();
+          try {
+            await enrichExtractedCandidates(extracted, state.targetLang);
+          } finally {
+            view.textExtractor.translating = false;
+            render();
+          }
+        };
+
         const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
         if (btnPasteClipboard) {
           btnPasteClipboard.onclick = async () => {
@@ -4096,10 +4144,7 @@ Return ONLY a strict JSON array without any introductory text:
                 return;
               }
               view.textExtractor.rawText = clipText.trim();
-              view.textExtractor.candidates = extractNewWordsFromRealText(view.textExtractor.rawText, state.targetLang);
-              view.textExtractor.addedIndices = [];
-              showToast(`Vloženo ze schránky: nalezeno ${view.textExtractor.candidates.length} nových slov.`);
-              render();
+              await runContextExtractionAndTranslate(view.textExtractor.rawText);
             } catch {
               showToast('Prohlížeč omezil přímý přístup ke schránce — vlož text ručně (Ctrl+V / Vložit) do pole níže.');
               render();
@@ -4113,48 +4158,57 @@ Return ONLY a strict JSON array without any introductory text:
 
         const btnRunTextExtract = document.getElementById('btn-run-text-extract');
         if (btnRunTextExtract) {
-          btnRunTextExtract.onclick = () => {
+          btnRunTextExtract.onclick = async () => {
             const raw = view.textExtractor.rawText.trim();
             if (!raw) return;
-            view.textExtractor.candidates = extractNewWordsFromRealText(raw, state.targetLang);
-            view.textExtractor.addedIndices = [];
-            showToast(`Nalezeno ${view.textExtractor.candidates.length} nových slov.`);
-            render();
+            await runContextExtractionAndTranslate(raw);
           };
         }
 
-        document.querySelectorAll('[data-add-extracted]').forEach((el) => {
+        document.querySelectorAll('[data-decide-extracted]').forEach((el) => {
           el.onclick = () => {
-            const idx = Number(el.dataset.addExtracted);
+            const [idxStr, action] = el.dataset.decideExtracted.split(':');
+            const idx = Number(idxStr);
             const cand = view.textExtractor.candidates[idx];
-            if (!cand || view.textExtractor.addedIndices.includes(idx)) return;
+            if (!cand || view.textExtractor.decided[idx]) return;
             const lng = state.targetLang;
             const cleanExpr = sanitizeToExpression(cand.phrase);
+
+            if (action === 'reject') {
+              registerWordAsSeen(cleanExpr, lng, true);
+              saveState();
+              view.textExtractor.decided[idx] = 'rejected';
+              showToast(`Odmítnuto: ${cleanExpr}`);
+              render();
+              return;
+            }
+
             registerWordAsSeen(cleanExpr, lng, false);
             const exists = state.cards.some((c) => c.lang === lng && normalize(c.phrase) === normalize(cleanExpr));
             if (!exists) {
               const ex = cand.contextSentence || cleanExpr;
               const firstWord = cleanExpr.split(' ')[0];
+              const ukrMeaning = cand.ukr || `Переклад: ${cleanExpr}`;
               const newCard = createCard(
                 'txt-' + Date.now() + '-' + idx,
                 lng,
                 'work',
                 cleanExpr,
-                cand.ukr,
+                ukrMeaning,
                 ex,
                 ex.replace(new RegExp(firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___'),
                 firstWord,
-                'Extrahováno z reálného textu v 1 klepnutí.',
+                cand.note || 'Extrahováno z reálného kontextu.',
                 null,
                 state.profiles[lng].activeCefr || 'B1',
                 'neutral',
-                cand.ukr
+                ukrMeaning
               );
               state.cards.unshift(newCard);
               saveState();
             }
-            view.textExtractor.addedIndices.push(idx);
-            showToast(`Přidáno do fronty studia: ${cleanExpr}`);
+            view.textExtractor.decided[idx] = 'accepted';
+            showToast(`Přijato do slovníku: ${cleanExpr}`);
             render();
           };
         });
@@ -4170,6 +4224,18 @@ Return ONLY a strict JSON array without any introductory text:
             const checkBtn = document.getElementById('btn-session-check');
             if (unlockBtn) unlockBtn.disabled = !(view.session.attempt.trim() || view.session.hintShown);
             if (checkBtn) checkBtn.disabled = !view.session.attempt.trim();
+          };
+          inpAttempt.onkeydown = (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              const unlockBtn = document.getElementById('btn-session-unlock');
+              const checkBtn = document.getElementById('btn-session-check');
+              if (unlockBtn && !unlockBtn.disabled) {
+                unlockBtn.click();
+              } else if (checkBtn && !checkBtn.disabled) {
+                checkBtn.click();
+              }
+            }
           };
         }
 
@@ -4351,6 +4417,9 @@ Return ONLY a strict JSON array without any introductory text:
             state.cards = state.cards.map((c) =>
               c.id === item.card.id ? updateCardSM2(c, ok ? 'easy' : 'again', isHyper) : c
             );
+            if (item.type === 'cloze') {
+              recordCalibration(s.confidence, ok);
+            }
             if (ok) {
               s.stats.correct += 1;
             } else {
@@ -4430,33 +4499,7 @@ Return ONLY a strict JSON array without any introductory text:
           btnAiFill.onclick = async () => {
             const q = sanitizeToExpression(view.addForm.raw || view.addForm.phrase);
             if (!q) return;
-            view.addForm.loading = true;
-            view.addForm.statusMsg = '';
-            render();
-            try {
-              const targetName = state.targetLang === 'cz' ? 'Czech' : 'English';
-              const res = await callGeminiAPI(
-                `You are a linguistics expert for a native Ukrainian speaker learning ${targetName}. Never use Russian. Return a single WORD or short COLLOCATION (1 to 3 words max, NEVER a full sentence) in "phrase". "ukr" and "note" must be strictly in Ukrainian. Return JSON: { "phrase": "...", "ukr": "...", "note": "...", "example": "...", "svg": "<svg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'>...</svg>" }`,
-                `Create study card data for word/expression: "${q}" (category: ${view.addForm.category}).`
-              );
-              view.addForm.phrase = sanitizeToExpression(res.phrase || q);
-              view.addForm.ukr = res.ukr || '';
-              view.addForm.note = res.note || '';
-              view.addForm.example = res.example || '';
-              view.addForm.svg = sanitizeSvg(res.svg, view.addForm.category);
-              view.addForm.statusMsg = '✓ Doplněno přes Gemini AI';
-            } catch {
-              const off = offlineGenerateWord(q, state.targetLang, view.addForm.category);
-              view.addForm.phrase = off.phrase;
-              view.addForm.ukr = off.ukr;
-              view.addForm.note = off.note;
-              view.addForm.example = off.example;
-              view.addForm.svg = off.svg;
-              view.addForm.statusMsg = 'Offline režim (v Profilu lze vložit Gemini API klíč)';
-            } finally {
-              view.addForm.loading = false;
-              render();
-            }
+            await autoFillAddWordForm(q);
           };
         }
 
@@ -4486,7 +4529,7 @@ Return ONLY a strict JSON array without any introductory text:
               ex,
               ex.replace(firstWord, '___'),
               firstWord,
-              view.addForm.note.trim() || 'Vlastní slovíčko / výraz',
+              view.addForm.note.trim() || buildLinguisticHint(p, state.targetLang),
               view.addForm.svg,
               'B1',
               'neutral',
@@ -4727,11 +4770,13 @@ Return ONLY a strict JSON array without any introductory text:
                 `Custom scenario: "${desc}"`
               );
               view.roleplay.messages = [{ role: 'ai', reply: res.opener }];
+              saveRoleplayHistory();
             } catch {
               const fallbackOpener = state.targetLang === 'cz'
                 ? `Dobrý den, vítám vás. Pojďme rovnou k tématu: ${desc}. Jaká je vaše představa?`
                 : `Hello and welcome. Let’s dive right into this situation: ${desc}. How would you like to begin?`;
               view.roleplay.messages = [{ role: 'ai', reply: fallbackOpener }];
+              saveRoleplayHistory();
             } finally {
               view.roleplay.sending = false;
               render();
@@ -4777,12 +4822,14 @@ Return ONLY a strict JSON array without any introductory text:
               if (res.hasError && res.corrections?.length) {
                 res.corrections.forEach((c) => logMistake({ phrase: c.fix, expected: c.fix, example: c.fix, note: c.rule }));
               }
+              saveRoleplayHistory();
             } catch {
               const sim = offlineEvaluateRoleplay(txt, view.roleplay.scenarioId, state.targetLang, view.roleplay.isCustom, view.roleplay.customScenarioText);
               view.roleplay.messages.push({ role: 'ai', ...sim });
               if (sim.hasError) {
                 sim.corrections.forEach((c) => logMistake({ phrase: c.fix, expected: c.fix, example: c.fix, note: c.rule }));
               }
+              saveRoleplayHistory();
             } finally {
               view.roleplay.sending = false;
               render();
@@ -4829,7 +4876,7 @@ Return ONLY a strict JSON array without any introductory text:
           el.onclick = () => {
             state.cards = state.cards.filter((c) => c.id !== el.dataset.delcard);
             saveState();
-            render();
+            showToast(UI[state.uiLang].cardDeletedToast);
           };
         });
 
@@ -4972,6 +5019,7 @@ Return ONLY a strict JSON array without any introductory text:
                   isHypercorrection: isHyper
                 });
               }
+              recordCalibration(ansObj.conf, ok, langKey);
             });
 
             const ratio = max > 0 ? score / max : 0;
@@ -5046,21 +5094,103 @@ Return ONLY a strict JSON array without any introductory text:
         if (btnSaveApi) {
           btnSaveApi.onclick = () => {
             const inp = document.getElementById('inp-api-key');
+            const sel = document.getElementById('sel-ai-model');
             state.apiKey = inp ? inp.value.trim() : '';
+            if (sel && sel.value) state.aiModel = sel.value;
+            view.apiTestStatus = null;
             saveState();
-            showToast(state.apiKey ? 'Gemini API klíč uložen.' : 'API klíč odebrán (offline režim).');
+            showToast(state.apiKey ? 'Gemini API klíč a model uloženy.' : 'API klíč odebrán (auto-překladač aktivní).');
           };
         }
 
+        const btnToggleApiKey = document.getElementById('btn-toggle-apikey');
+        if (btnToggleApiKey) {
+          btnToggleApiKey.onclick = () => {
+            const inp = document.getElementById('inp-api-key');
+            if (inp) state.apiKey = inp.value;
+            view.showApiKey = !view.showApiKey;
+            render();
+          };
+        }
+
+        const selAiModel = document.getElementById('sel-ai-model');
+        if (selAiModel) {
+          selAiModel.onchange = (e) => {
+            state.aiModel = e.target.value;
+            saveState();
+            showToast('Model změněn na ' + state.aiModel);
+          };
+        }
+
+        const btnTestApi = document.getElementById('btn-test-apikey');
+        if (btnTestApi) {
+          btnTestApi.onclick = async () => {
+            const inp = document.getElementById('inp-api-key');
+            const key = (inp ? inp.value.trim() : '') || (state.apiKey || '').trim();
+            const model = document.getElementById('sel-ai-model')?.value || state.aiModel || GEMINI_MODEL;
+            if (!key) {
+              view.apiTestStatus = { ok: false, message: 'Nejprve vlož Gemini API klíč.' };
+              render();
+              return;
+            }
+            view.apiTesting = true;
+            view.apiTestStatus = null;
+            render();
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 8 } })
+              });
+              if (!res.ok) {
+                view.apiTestStatus = { ok: false, message: `Chyba ${res.status}. Ověř klíč nebo zvol jiný model.` };
+              } else {
+                state.apiKey = key;
+                state.aiModel = model;
+                saveState();
+                view.apiTestStatus = { ok: true, message: `Připojení funguje (${model}).` };
+              }
+            } catch {
+              view.apiTestStatus = { ok: false, message: 'Síťová chyba při spojení s Google Gemini.' };
+            } finally {
+              view.apiTesting = false;
+              render();
+            }
+          };
+        }
+
+        const btnOpenInstall = document.getElementById('btn-open-install');
+        if (btnOpenInstall) btnOpenInstall.onclick = () => { view.installModalOpen = true; render(); };
+        const btnCloseInstall = document.getElementById('btn-close-install');
+        if (btnCloseInstall) btnCloseInstall.onclick = () => { view.installModalOpen = false; render(); };
+        const installBackdrop = document.getElementById('install-modal-backdrop');
+        if (installBackdrop) {
+          installBackdrop.onclick = (e) => { if (e.target.id === 'install-modal-backdrop') { view.installModalOpen = false; render(); } };
+        }
+        const btnNativeInstall = document.getElementById('btn-native-install');
+        if (btnNativeInstall) {
+          btnNativeInstall.onclick = async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            render();
+          };
+        }
+        document.querySelectorAll('[data-dlpwa]').forEach((el) => {
+          el.onclick = () => downloadPwaFile(el.dataset.dlpwa);
+        });
+
         const triggerExportJson = () => {
           saveState();
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const safeExport = { ...state, apiKey: '' };
+          const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = `linguaflow-pokrok-${todayKey()}.json`;
           a.click();
           URL.revokeObjectURL(a.href);
-          showToast('Pokrok uložen do souboru JSON.');
+          showToast('Pokrok uložen do souboru JSON (bez API klíče).');
         };
 
         const btnExportJson = document.getElementById('btn-export-json');
@@ -5123,7 +5253,7 @@ Return ONLY a strict JSON array without any introductory text:
       }
 
       // Handle incoming shared text/words from Chrome or mobile OS Share menu (?add= / ?text= / ?title=)
-      function handleIncomingSharedParams() {
+      async function handleIncomingSharedParams() {
         try {
           const params = new URLSearchParams(window.location.search);
           const sharedRaw = (params.get('add') || params.get('text') || params.get('title') || '').trim();
@@ -5147,9 +5277,14 @@ Return ONLY a strict JSON array without any introductory text:
             view.discovery.active = true;
             view.textExtractor.open = true;
             view.textExtractor.rawText = sharedRaw;
-            view.textExtractor.candidates = extractNewWordsFromRealText(sharedRaw, state.targetLang);
-            view.textExtractor.addedIndices = [];
-            showToast(`Отримано текст (${view.textExtractor.candidates.length} нових слів).`);
+            const extracted = extractNewWordsFromRealText(sharedRaw, state.targetLang);
+            view.textExtractor.candidates = extracted;
+            view.textExtractor.decided = {};
+            view.textExtractor.translating = true;
+            render();
+            await enrichExtractedCandidates(extracted, state.targetLang);
+            view.textExtractor.translating = false;
+            render();
           } else {
             const defCat = state.targetLang === 'cz' ? 'traps' : 'work';
             const expr = sanitizeToExpression(sharedRaw);
@@ -5161,12 +5296,13 @@ Return ONLY a strict JSON array without any introductory text:
               note: '',
               example: '',
               svg: CATEGORY_SVGS[defCat],
-              loading: false,
-              statusMsg: 'Отримано через меню «Поділитися» / посилання'
+              loading: true,
+              statusMsg: 'Отримано — автоматично доповнюю переклад...'
             };
             view.addModalOpen = true;
+            render();
+            await autoFillAddWordForm(expr);
           }
-          render();
         } catch {
           // Ignore malformed URL params
         }
@@ -5175,6 +5311,19 @@ Return ONLY a strict JSON array without any introductory text:
       function bootApp() {
         try {
           if (!document.getElementById('app')) return;
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (view.addModalOpen || view.installModalOpen) {
+                view.addModalOpen = false;
+                view.installModalOpen = false;
+                render();
+              }
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target.tagName === 'TEXTAREA') {
+              if (e.target.id === 'inp-extractor-text') document.getElementById('btn-run-text-extract')?.click();
+              if (e.target.id === 'inp-yt-transcript') document.getElementById('btn-extract-video')?.click();
+            }
+          });
           render();
           handleIncomingSharedParams();
           loadExternalDictionary();
@@ -5195,4 +5344,3 @@ Return ONLY a strict JSON array without any introductory text:
   </script>
 </body>
 </html>
-```
