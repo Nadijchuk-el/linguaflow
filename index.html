@@ -7,9 +7,9 @@
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
  <meta name="apple-mobile-web-app-title" content="LinguaFlow" />
- <title>LinguaFlow v.13 — CZ & EN Trenér</title>
+ <title>LinguaFlow v.15 — CZ & EN Trenér</title>
  <script>
- // Dynamic PWA Manifest & Custom Vector App Icon.
+ // Dynamic PWA Manifest & Custom Vector App Icon (works on GitHub Pages / Netlify / Chrome)
  (function setupPWA() {
  try {
  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -25,23 +25,78 @@
  <circle cx="384" cy="134" r="24" fill="#34D399"/>
  </svg>`;
  const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
  const appleIcon = document.createElement('link');
  appleIcon.rel = 'apple-touch-icon';
  appleIcon.href = iconUrl;
  document.head.appendChild(appleIcon);
+
  const favIcon = document.createElement('link');
  favIcon.rel = 'icon';
  favIcon.type = 'image/svg+xml';
  favIcon.href = iconUrl;
  document.head.appendChild(favIcon);
- } catch (e) {}
+
+ const baseHref = window.location.href.split('#')[0].split('?')[0];
+ const manifest = {
+ name: 'LinguaFlow v.15 — CZ & EN Trenér',
+ short_name: 'LinguaFlow',
+ description: 'Vědecky podložený trenér češtiny a angličtiny pro rodilé mluvčí ukrajinštiny.',
+ start_url: baseHref,
+ scope: baseHref.substring(0, baseHref.lastIndexOf('/') + 1) || './',
+ display: 'standalone',
+ orientation: 'portrait-primary',
+ background_color: '#0f172a',
+ theme_color: '#4f46e5',
+ share_target: {
+ action: baseHref,
+ method: 'GET',
+ enctype: 'application/x-www-form-urlencoded',
+ params: {
+ title: 'title',
+ text: 'text',
+ url: 'url'
+ }
+ },
+ icons: [
+ { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+ { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+ ]
+ };
+ const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+ const manifestLink = document.createElement('link');
+ manifestLink.rel = 'manifest';
+ manifestLink.href = URL.createObjectURL(manifestBlob);
+ document.head.appendChild(manifestLink);
+
+ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+ const swCode = `
+ self.addEventListener('install', (e) => self.skipWaiting());
+ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+ self.addEventListener('fetch', (e) => {
+ if (e.request.method !== 'GET') return;
+ e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+ });
+ `;
+ const swBlob = new Blob([swCode], { type: 'application/javascript' });
+ navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+ }
+ } catch (e) {
+ // Safe fallback if running in restricted sandbox
+ }
  })();
  </script>
  <script src="https://cdn.tailwindcss.com"></script>
  <script>
  tailwind.config = {
  darkMode: 'class',
- theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+ theme: {
+ extend: {
+ fontFamily: {
+ sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+ }
+ }
+ }
  };
  </script>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,7 +117,10 @@
  (function () {
  'use strict';
 
- const APP_VERSION = 'v.13';
+ // =========================================================================
+ // 1. CONSTANTS, STORAGE KEYS & MULTILINGUAL UI DICTIONARY (CZ / UKR / EN)
+ // =========================================================================
+ const APP_VERSION = 'v.15';
  const STORAGE_KEY = 'linguaflow_html_v1';
  const GEMINI_MODEL = 'gemini-2.5-flash';
  const AVAILABLE_MODELS = [
@@ -70,8 +128,10 @@
  { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (nejhlubší vysvětlení)' },
  { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview (experimentální)' }
  ];
+
  const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
+ // --- v.13 NEW DATA: SITUATION CHAT & CZ RULES ---
  const CHAT_TOPICS = [
  { id: 'work', allowedPartners: ['colleague', 'manager'], cz: '💼 Práce & projekt / IT', ukr: '💼 Робота та проєкт / IT', en: '💼 Work & Project / IT', openerCz: 'Dobrý den, potřebujeme si rychle projít aktuální stav projektu a termíny. Co máme hotové?', openerEn: 'Hi, we need to quickly review the current project status and deadlines. What is completed so far?' },
  { id: 'doctor', allowedPartners: ['doctor', 'pharmacist'], cz: '🏥 U lékaře / lékárna', ukr: '🏥 У лікаря / аптека', en: '🏥 Doctor / Pharmacy', openerCz: 'Dobrý den, posaďte se. Jaké máte potíže a jak dlouho už trvají?', openerEn: 'Hello, please have a seat. What symptoms are you experiencing and how long have they lasted?' },
@@ -115,22 +175,302 @@
  { stage: '4. Pokročilá úroveň (SŠ / C1–C2)', level: 'C2', title: 'Vztažné zájmeno jenž', rule: 'Knižní zájmeno jenž/jež má v nepřímých pádech tvary jehož, jemuž, jejž, jímž.', example: 'Postup, jejž jsme zvolili, funguje.', url: 'https://prirucka.ujc.cas.cz/?id=520' }
  ];
 
- const CATEGORY_SVGS = {
- work: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#EEF2FF"/><path d="M32 52h16l7-14 10 28 7-14h16" stroke="#4F46E5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
- family: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#ECFDF5"/><path d="M60 32L28 58h9v30h46V58h9L60 32z" stroke="#059669" stroke-width="4.5" stroke-linejoin="round" fill="none"/></svg>`,
- traps: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#FFFBEB"/><path d="M60 26l36 64H24L60 26z" fill="#F59E0B" opacity="0.22" stroke="#D97706" stroke-width="4.5" stroke-linejoin="round"/></svg>`,
- finance: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#F0F9FF"/><rect x="26" y="68" width="15" height="22" rx="4" fill="#0284C7"/><rect x="52" y="50" width="15" height="40" rx="4" fill="#0284C7"/><rect x="78" y="32" width="15" height="58" rx="4" fill="#10B981"/></svg>`,
- home: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#FAF5FF"/><circle cx="60" cy="62" r="24" fill="#9333EA" opacity="0.3"/></svg>`
- };
-
- const CATEGORIES = [
- { id: 'work', cz: 'Práce & Elektro/MaR', ukr: 'Робота та Електро/КВПіА', en: 'Work & Electro/I&C' },
- { id: 'family', cz: 'Rodina & Život v ČR', ukr: 'Сім’я та життя в ЧР', en: 'Family & Life in CZ' },
- { id: 'traps', cz: 'UKR → CZ Pasti', ukr: 'UKR → CZ Пастки', en: 'UKR → CZ Traps' },
- { id: 'finance', cz: 'Finance & Investování', ukr: 'Фінанси та інвестиції', en: 'Finance & Investing' },
- { id: 'home', cz: 'Domácnost & Hobby', ukr: 'Дім і хобі', en: 'Home & Hobby' }
+ const MICRO_TOPICS = [
+ { id: 'daily_dialogues', cz: 'Běžné rozhovory & život', ukr: 'Побутові діалоги', en: 'Everyday Dialogues', promptDesc: 'natural everyday spoken dialogues, errands, neighbors, doctors, polite requests and reactions' },
+ { id: 'work_it', cz: 'Pracovní chat / IT & Elektro', ukr: 'Робочий чат / IT та техніка', en: 'Work Chat / IT & Tech', promptDesc: 'workplace chat, project updates, engineering/IT coordination, deadlines, troubleshooting and status reports' },
+ { id: 'finance_household', cz: 'Finance & domácnost', ukr: 'Фінанси та побут', en: 'Finance & Household', promptDesc: 'personal finance, banking, contracts, utility bills, budgeting, investments and household management' },
+ { id: 'idioms_slang', cz: 'Frazeologismy & hovorový styl', ukr: 'Фразеологізми та сленг', en: 'Idioms & Colloquial Slang', promptDesc: 'vivid native idioms, phrasal expressions, conversational fillers and modern colloquial slang' }
  ];
 
+ const SPEECH_STYLES = [
+ { id: 'informal', cz: '💬 Hovorový / neformální', ukr: '💬 Розмовний / неформальний', en: '💬 Colloquial / Informal' },
+ { id: 'neutral', cz: '⚖️ Běžný neutrální', ukr: '⚖️ Нейтральний повсякденний', en: '⚖️ Everyday Neutral' },
+ { id: 'formal', cz: '🎩 Pracovní / formální', ukr: '🎩 Діловий / офіційний', en: '🎩 Business / Formal' }
+ ];
+
+ const CATEGORIES = [
+ { id: 'work', cz: 'Práce & Elektro/MaR', ukr: 'Робота та Електро/КВПіА', en: 'Work & Electro/I&C', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300' },
+ { id: 'family', cz: 'Rodina & Život v ČR', ukr: 'Сім’я та життя в ЧР', en: 'Family & Life in CZ', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+ { id: 'traps', cz: 'UKR → CZ Pasti', ukr: 'UKR → CZ Пастки', en: 'UKR → CZ Traps', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' },
+ { id: 'finance', cz: 'Finance & Investování', ukr: 'Фінанси та інвестиції', en: 'Finance & Investing', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300' },
+ { id: 'home', cz: 'Domácnost & Hobby', ukr: 'Дім і хобі', en: 'Home & Hobby', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' }
+ ];
+
+ const CATEGORY_SVGS = {
+ work: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#EEF2FF"/><rect x="24" y="28" width="72" height="48" rx="8" fill="#6366F1" opacity="0.18"/><path d="M32 52h16l7-14 10 28 7-14h16" stroke="#4F46E5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="38" cy="88" r="5" fill="#4F46E5"/><circle cx="60" cy="88" r="5" fill="#818CF8"/><circle cx="82" cy="88" r="5" fill="#312E81"/></svg>`,
+ family: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#ECFDF5"/><path d="M60 28L24 58h11v32h50V58h11L60 28z" fill="#10B981" opacity="0.22"/><path d="M60 32L28 58h9v30h46V58h9L60 32z" stroke="#059669" stroke-width="4.5" stroke-linejoin="round" fill="none"/><path d="M52 68c0-5 8-5 8 1 0-6 8-6 8-1 0 6-8 11-8 11s-8-5-8-11z" fill="#10B981"/></svg>`,
+ traps: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#FFFBEB"/><path d="M60 26l36 64H24L60 26z" fill="#F59E0B" opacity="0.22" stroke="#D97706" stroke-width="4.5" stroke-linejoin="round"/><line x1="60" y1="48" x2="60" y2="69" stroke="#B45309" stroke-width="5.5" stroke-linecap="round"/><circle cx="60" cy="80" r="4" fill="#B45309"/></svg>`,
+ finance: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#F0F9FF"/><rect x="26" y="68" width="15" height="22" rx="4" fill="#0284C7" opacity="0.45"/><rect x="52" y="50" width="15" height="40" rx="4" fill="#0284C7" opacity="0.75"/><rect x="78" y="32" width="15" height="58" rx="4" fill="#10B981"/><path d="M26 54l26-15 15 8 26-19" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+ home: `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="16" width="96" height="88" rx="16" fill="#FAF5FF"/><circle cx="60" cy="62" r="28" fill="#9333EA" opacity="0.16"/><path d="M40 64h40c0 13-9 22-20 22s-20-9-20-22z" fill="#7E22CE" opacity="0.88"/><path d="M47 40c0 6 4 6 4 12M60 36c0 6 4 6 4 12M73 40c0 6 4 6 4 12" stroke="#6B21A8" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
+ };
+
+ const UI = {
+ cz: {
+ navToday: 'Dnes',
+ navChat: 'Chat',
+ navRules: 'Pravidla CZ',
+ navVideoAi: 'Video & AI',
+ navLibrary: 'Knihovna',
+ navProfile: 'Profil & Test',
+ uiLang: 'Rozhraní',
+ dueCards: 'K opakování',
+ streakDays: 'Série dní',
+ weakSpots: 'Slabá místa',
+ cefrLevel: 'Aktivní úroveň',
+ quick5: '5 min (8 úkolů)',
+ deep12: '12 min (16 úkolů)',
+ startSession: 'Spustit dnešní trénink',
+ onboardingBanner: 'Ještě nemáš změřenou vstupní úroveň pro tento jazyk. Spusť 15otázkový test v záložce Profil & Test.',
+ goTest: 'Spustit test',
+ taskPromptTranslateCz: 'ZADÁNÍ (Překlad výrazu): Přelož ukrajinský výraz do češtiny',
+ taskPromptTranslateEn: 'ZADÁNÍ (Překlad výrazu): Přelož ukrajinský výraz do angličtiny',
+ taskPromptFixErrorCz: 'ZADÁNÍ (Oprava tvaru): Napiš správný český výraz podle gramatického pravidla',
+ taskPromptFixErrorEn: 'ZADÁNÍ (Oprava tvaru): Napiš správný anglický výraz podle gramatického pravidla',
+ taskPromptCloze: 'ZADÁNÍ (Doplnění výrazu): Doplň chybějící slovo nebo tvar podle ukrajinského významu v závorce',
+ taskPromptRecallCz: 'ZADÁNÍ (Aktivní vybavení): Napiš český výraz pro tento ukrajinský význam',
+ taskPromptRecallEn: 'ZADÁNÍ (Aktivní vybavení): Napiš anglický výraz pro tento ukrajinský význam',
+ taskPromptBuilder: 'ZADÁNÍ (Skládání výrazu): Poskládej slova výrazu ve správném pořadí',
+ taskPromptSpell: 'ZADÁNÍ (Skládání po písmenech): Postupně poskládej hledaný výraz písmeno po písmenu',
+ spellHintLabel: 'Hledaný význam (UKR)',
+ spellSpaceLabel: 'Mezera',
+ spellBackspaceBtn: '← Smazat písmeno',
+ clearBuilderBtn: 'Vymazat vše',
+ generationLockHint: 'Napiš nebo nadiktuj svůj pokus (nebo klikni na nápovědu) a pak kartu odemkni.',
+ attemptPlaceholder: 'Tvůj pokus před otočením...',
+ showHint: 'Ukázat nápovědu',
+ revealAnswer: 'Odemknout odpověď',
+ rateAgain: 'Nevím',
+ rateHard: 'S námahou',
+ rateEasy: 'Hned',
+ confidenceTitle: 'Jak moc si jsi jistá odpovědí?',
+ confGuess: 'Tipuji',
+ confLikely: 'Spíš ano',
+ confCertain: '100% jistota',
+ checkBtn: 'Zkontrolovat',
+ nextBtn: 'Další úkol',
+ hypercorrectionTitle: 'Nebezpečný omyl (Hypercorrection Effect)',
+ hypercorrectionDesc: 'Byla jsi si na 100 % jistá, ale odpověď byla chybná. Mozek si opravu takového omylu zapamatuje nejhlouběji — kartu jsme předřadili na začátek SRS.',
+ sessionDoneTitle: 'Relace dokončena!',
+ sessionDoneDesc: 'Skvěle odpracováno. Pokrok a SRS intervaly jsou uložené.',
+ backHome: 'Zpět na přehled',
+ addWordTitle: 'Přidat nové slovo / výraz (ne větu)',
+ wordInputLabel: 'Slovo nebo ustálený výraz (CZ, EN nebo UKR)',
+ categoryLabel: 'Tematický okruh',
+ aiAutoFillBtn: 'Doplnit překlad',
+ acceptCardBtn: '✓ Přijmout a uložit',
+ rejectCardBtn: '✕ Odmítnout',
+ duplicateWarning: 'Toto slovo/výraz už je v registru — nebude znovu nabízeno.',
+ rejectedToast: 'Slovo označeno jako známé / přeskočeno.',
+ discoverAcceptBtn: '✓ Přijmout do slovníku',
+ discoverRejectBtn: '✕ Už znám / Přeskočit',
+ cancelBtn: 'Zrušit',
+ discoverTitle: 'Průzkum nových slov a výrazů (i+1)',
+ discoverBtn: 'Objevovat nová slova',
+ dailyNewGoal: 'Denní cíl nových slov',
+ goalReachedContinue: 'Denní cíl 5/5 splněn! Můžeš pokračovat neomezeně dál.',
+ discoverPrompt: 'Vyber správný ukrajinský překlad (nebo označ Už znám / Přeskočit):',
+ dontKnowBtn: 'Nevím / Не знаю',
+ regFormal: '🎩 Formální',
+ regInformal: '💬 Neformální',
+ regNeutral: '⚖️ Neutrální',
+ microTopicLabel: 'Mikrotéma',
+ speechStyleLabel: 'Styl řeči',
+ queueBadgeLabel: 'Fronta AI',
+ seenRegistryLabel: 'V registru',
+ apiKeyTitle: 'Volitelný Gemini API klíč (pro živou AI mimo Canvas)',
+ apiKeyDesc: 'Vlož svůj bezplatný klíč z Google AI Studio (AIza...). Ukládá se pouze lokálně do tvého prohlížeče. Bez klíče funguje automatický překladač a chytrý offline režim.',
+ saveKeyBtn: 'Uložit klíč',
+ backupTitle: 'Záloha dat a export',
+ exportJson: 'Export JSON zálohy',
+ importJson: 'Import JSON zálohy',
+ exportCsv: 'Export CSV (Anki)',
+ fileModeTitle: 'Spuštěno ze staženého souboru (dočasná paměť prohlížeče)',
+ fileModeDesc: 'Prohlížeč maže paměť stažených souborů po zavření. Klikni „Uložit pokrok“ před zavřením a „Obnovit pokrok“ při dalším otevření — nebo nahraj soubor zdarma na GitHub Pages / Netlify.',
+ saveProgressBtn: 'Uložit pokrok (JSON)',
+ loadProgressBtn: 'Obnovit pokrok (JSON)',
+ voiceNotSupported: 'Hlasové diktování není v tomto prohlížeči dostupné (použij Chrome).',
+ voiceError: 'Hlasové diktování se nezdařilo (zkontroluj oprávnění mikrofonu).',
+ cardDeletedToast: 'Karta byla smazána.'
+ },
+ ukr: {
+ navToday: 'Сьогодні',
+ navChat: 'Чат',
+ navRules: 'Правила CZ',
+ navVideoAi: 'Відео та AI',
+ navLibrary: 'Бібліотека',
+ navProfile: 'Профіль і тест',
+ uiLang: 'Інтерфейс',
+ dueCards: 'На повторення',
+ streakDays: 'Серія днів',
+ weakSpots: 'Слабкі місця',
+ cefrLevel: 'Активний рівень',
+ quick5: '5 хв (8 завдань)',
+ deep12: '12 хв (16 завдань)',
+ startSession: 'Почати сьогоднішнє тренування',
+ onboardingBanner: 'Ти ще не визначила вхідний рівень для цієї мови. Пройди тест із 15 питань у вкладці Профіль і тест.',
+ goTest: 'Почати тест',
+ taskPromptTranslateCz: 'ЗАВДАННЯ (Переклад виразу): Переклади український вираз чеською мовою',
+ taskPromptTranslateEn: 'ЗАВДАННЯ (Переклад виразу): Переклади український вираз англійською мовою',
+ taskPromptFixErrorCz: 'ЗАВДАННЯ (Виправлення форми): Напиши правильний чеський вираз за правилом',
+ taskPromptFixErrorEn: 'ЗАВДАННЯ (Виправлення форми): Напиши правильний англійський вираз за правилом',
+ taskPromptCloze: 'ЗАВДАННЯ (Доповнення виразу): Встав пропущене слово або форму за українським значенням у дужках',
+ taskPromptRecallCz: 'ЗАВДАННЯ (Активне пригадування): Напиши чеський вираз для цього українського значення',
+ taskPromptRecallEn: 'ЗАВДАННЯ (Активне пригадування): Напиши англійський вираз для цього українського значення',
+ taskPromptBuilder: 'ЗАВДАННЯ (Складання виразу): Склади слова виразу у правильному порядку',
+ taskPromptSpell: 'ЗАВДАННЯ (Складання по літерах): Поступово склади шуканий вираз літера за літерою',
+ spellHintLabel: 'Шукане значення (UKR)',
+ spellSpaceLabel: 'Пробіл',
+ spellBackspaceBtn: '← Видалити літеру',
+ clearBuilderBtn: 'Очистити все',
+ generationLockHint: 'Напиши або продиктуй свою спробу (або натисни підказку), щоб відкрити картку.',
+ attemptPlaceholder: 'Твоя спроба перед перевертанням...',
+ showHint: 'Показати підказку',
+ revealAnswer: 'Розблокувати відповідь',
+ rateAgain: 'Не знаю',
+ rateHard: 'Із зусиллям',
+ rateEasy: 'Одразу',
+ confidenceTitle: 'Наскільки ти впевнена у відповіді?',
+ confGuess: 'Вгадую',
+ confLikely: 'Скоріше так',
+ confCertain: '100% впевненість',
+ checkBtn: 'Перевірити',
+ nextBtn: 'Наступне завдання',
+ hypercorrectionTitle: 'Небезпечна помилка (Hypercorrection Effect)',
+ hypercorrectionDesc: 'Ти була впевнена на 100%, але відповідь хибна. Картку поставлено на початок SRS.',
+ sessionDoneTitle: 'Сесію завершено!',
+ sessionDoneDesc: 'Прогрес та інтервали SRS збережено.',
+ backHome: 'Назад до огляду',
+ addWordTitle: 'Додати нове слово / вираз (не речення)',
+ wordInputLabel: 'Слово або сталий вираз (CZ, EN або UKR)',
+ categoryLabel: 'Тематичний розділ',
+ aiAutoFillBtn: 'Доповнити переклад',
+ acceptCardBtn: '✓ Прийняти та зберегти',
+ rejectCardBtn: '✕ Відхилити',
+ duplicateWarning: 'Це слово/вираз уже є в реєстрі.',
+ rejectedToast: 'Позначено як «Вже знаю / Відхилено».',
+ discoverAcceptBtn: '✓ Прийняти до словника',
+ discoverRejectBtn: '✕ Відхилити / Вже знаю',
+ cancelBtn: 'Скасувати',
+ discoverTitle: 'Дослідження нових слів і виразів (i+1)',
+ discoverBtn: 'Відкривати нові слова',
+ dailyNewGoal: 'Денна ціль нових слів',
+ goalReachedContinue: 'Денну ціль 5/5 виконано! Можеш продовжувати без обмежень.',
+ discoverPrompt: 'Обери правильний український переклад:',
+ dontKnowBtn: 'Не знаю / Nevím',
+ regFormal: '🎩 Офіційне',
+ regInformal: '💬 Розмовне',
+ regNeutral: '⚖️ Нейтральне',
+ microTopicLabel: 'Мікротема',
+ speechStyleLabel: 'Стиль мовлення',
+ queueBadgeLabel: 'Черга AI',
+ seenRegistryLabel: 'У реєстрі',
+ apiKeyTitle: 'Опційний Gemini API ключ (для живого AI поза Canvas)',
+ apiKeyDesc: 'Встав безкоштовний ключ із Google AI Studio (AIza...). Зберігається лише локально у твоєму браузері.',
+ saveKeyBtn: 'Зберегти ключ',
+ backupTitle: 'Резервна копія та експорт',
+ exportJson: 'Експорт JSON копії',
+ importJson: 'Імпорт JSON копії',
+ exportCsv: 'Експорт CSV (Anki)',
+ fileModeTitle: 'Відкрито із завантаженого файлу (тимчасова пам’ять)',
+ fileModeDesc: 'Браузер очищує пам’ять локальних файлів після закриття. Натисни «Зберегти прогрес» перед закриттям.',
+ saveProgressBtn: 'Зберегти прогрес (JSON)',
+ loadProgressBtn: 'Відновити прогрес (JSON)',
+ voiceNotSupported: 'Голосове диктування недоступне в цьому браузері (використовуй Chrome).',
+ voiceError: 'Не вдалося розпізнати голос.',
+ cardDeletedToast: 'Картку видалено.'
+ },
+ en: {
+ navToday: 'Today',
+ navChat: 'Chat',
+ navRules: 'CZ Rules',
+ navVideoAi: 'Video & AI',
+ navLibrary: 'Library',
+ navProfile: 'Profile & Test',
+ uiLang: 'UI Lang',
+ dueCards: 'Due now',
+ streakDays: 'Day streak',
+ weakSpots: 'Weak spots',
+ cefrLevel: 'Active Level',
+ quick5: '5 min (8 tasks)',
+ deep12: '12 min (16 tasks)',
+ startSession: 'Start Today’s Training',
+ onboardingBanner: 'You have not taken the placement diagnostic yet. Take the 15-question test in Profile & Test.',
+ goTest: 'Take Test',
+ taskPromptTranslateCz: 'TASK (Expression Translation): Translate the Ukrainian expression into Czech',
+ taskPromptTranslateEn: 'TASK (Expression Translation): Translate the Ukrainian expression into English',
+ taskPromptFixErrorCz: 'TASK (Form Fix): Write the correct Czech expression using the grammar rule',
+ taskPromptFixErrorEn: 'TASK (Form Fix): Write the correct English expression using the grammar rule',
+ taskPromptCloze: 'TASK (Fill Expression): Fill in the missing word/form matching the Ukrainian cue in brackets',
+ taskPromptRecallCz: 'TASK (Active Recall): Write the Czech expression for this Ukrainian meaning',
+ taskPromptRecallEn: 'TASK (Active Recall): Write the English expression for this Ukrainian meaning',
+ taskPromptBuilder: 'TASK (Expression Builder): Arrange the words of the expression in the right order',
+ taskPromptSpell: 'TASK (Letter-by-Letter): Build the target word/expression one letter at a time',
+ spellHintLabel: 'Target meaning (UKR)',
+ spellSpaceLabel: 'Space',
+ spellBackspaceBtn: '← Remove letter',
+ clearBuilderBtn: 'Clear all',
+ generationLockHint: 'Type or dictate your attempt (or tap Hint) to unlock the card.',
+ attemptPlaceholder: 'Your attempt before flipping...',
+ showHint: 'Show Hint',
+ revealAnswer: 'Unlock Answer',
+ rateAgain: 'Again',
+ rateHard: 'Hard',
+ rateEasy: 'Easy',
+ confidenceTitle: 'How confident are you?',
+ confGuess: 'Guessing',
+ confLikely: 'Fairly sure',
+ confCertain: '100% certain',
+ checkBtn: 'Check Answer',
+ nextBtn: 'Next Task',
+ hypercorrectionTitle: 'High-Confidence Error (Hypercorrection Effect)',
+ hypercorrectionDesc: 'You were 100% certain, yet answered incorrectly. Prioritized in SRS.',
+ sessionDoneTitle: 'Session Complete!',
+ sessionDoneDesc: 'Progress and SM-2 intervals have been saved locally.',
+ backHome: 'Back to Today',
+ addWordTitle: 'Add New Word / Expression (Not Sentences)',
+ wordInputLabel: 'Word or collocation (CZ, EN, or UKR)',
+ categoryLabel: 'Topic Category',
+ aiAutoFillBtn: 'Auto-Fill Info',
+ acceptCardBtn: '✓ Accept & Save',
+ rejectCardBtn: '✕ Reject',
+ duplicateWarning: 'This word/expression is already in your registry.',
+ rejectedToast: 'Marked as Known / Rejected.',
+ discoverAcceptBtn: '✓ Accept into Dictionary',
+ discoverRejectBtn: '✕ Reject / Already Know',
+ cancelBtn: 'Cancel',
+ discoverTitle: 'Discover New Words & Expressions (i+1)',
+ discoverBtn: 'Discover New Words',
+ dailyNewGoal: 'Daily new words goal',
+ goalReachedContinue: 'Daily goal 5/5 reached! Keep exploring with no limit.',
+ discoverPrompt: 'Choose the correct Ukrainian translation:',
+ dontKnowBtn: 'Don’t know / Не знаю',
+ regFormal: '🎩 Formal',
+ regInformal: '💬 Informal',
+ regNeutral: '⚖️ Neutral',
+ microTopicLabel: 'Micro-topic',
+ speechStyleLabel: 'Speech Style',
+ queueBadgeLabel: 'AI Queue',
+ seenRegistryLabel: 'In Registry',
+ apiKeyTitle: 'Optional Gemini API Key (for live AI outside Canvas)',
+ apiKeyDesc: 'Paste your free Google AI Studio key (AIza...). Stored strictly in your browser localStorage.',
+ saveKeyBtn: 'Save Key',
+ backupTitle: 'Backup & Export',
+ exportJson: 'Export JSON Backup',
+ importJson: 'Import JSON Backup',
+ exportCsv: 'Export CSV (Anki)',
+ fileModeTitle: 'Opened from local file (temporary browser storage)',
+ fileModeDesc: 'Browsers clear downloaded file storage when closed. Tap "Save Progress" before closing.',
+ saveProgressBtn: 'Save Progress (JSON)',
+ loadProgressBtn: 'Restore Progress (JSON)',
+ voiceNotSupported: 'Speech dictation is unavailable in this browser (use Chrome).',
+ voiceError: 'Voice dictation failed.',
+ cardDeletedToast: 'Card deleted.'
+ }
+ };
+
+ // =========================================================================
+ // 2. CARDS & DISCOVERY POOL
+ // =========================================================================
  function createCard(id, lang, category, phrase, ukr, example, clozeSentence, clozeAnswer, grammarNote, svg, level = 'B1', register = 'neutral', clozeUkrHint = '') {
  return {
  id, lang, category, level, register, phrase, ukr,
@@ -143,15 +483,17 @@
 
  const INITIAL_CARDS = [
  createCard('cz-t1', 'cz', 'traps', 'vysoká úroveň', 'високий рівень', 'Chci si definovat svou vstupní úroveň češtiny.', 'Chci si definovat ___ vstupní úroveň češtiny.', 'svou', 'Ženský rod (ta úroveň, vzor píseň) — na rozdíl od UKR „той рівень“.', null, 'A2', 'neutral', 'свій'),
- createCard('cz-t2', 'cz', 'traps', 'na základě videa', 'на основі відео', 'Aplikace vytvořila cvičení z videa.', 'Aplikace vytvořila cvičení z ___.', 'videa', 'Slovo „video“ se skloňuje jako střední rod (vzor město): bez videa, k videu.', null, 'B1', 'neutral', 'відео'),
+ createCard('cz-t2', 'cz', 'traps', 'na základě videa', 'на основі відео', 'Aplikace vytvořila cvičení z videa.', 'Aplikace vytvořila cvičení z ___.', 'videa', 'Slovo „video“ se v češtině skloňuje jako střední rod (vzor město): bez videa, k videu.', null, 'B1', 'neutral', 'відео'),
  createCard('cz-t3', 'cz', 'traps', 'abych mohla', 'щоб я могла', 'Chci, aby se můj progres ukládal.', 'Chci, ___ se můj progres ukládal.', 'aby', 'Pro účel/přání (UKR „щоб“) používáme spojku ABY.', null, 'B1', 'neutral', 'щоб'),
- createCard('cz-t4', 'cz', 'traps', 'vytvořit aplikaci', 'створити застосунок', 'Plánuji vytvořit novou aplikaci pro učení.', 'Plánuji vytvořit novou ___ pro učení.', 'aplikaci', 'Ta aplikace (vzor růže) → 4. pád aplikaci.', null, 'A2', 'neutral', 'застосунок'),
+ createCard('cz-t4', 'cz', 'traps', 'vytvořit aplikaci', 'створити застосунок', 'Plánuji vytvořit novou aplikaci pro učení.', 'Plánuji vytvořit novou ___ pro učení.', 'aplikaci', 'Podstatné jméno „ta aplikace“ (vzor růže) → 4. pád aplikaci.', null, 'A2', 'neutral', 'застосунок'),
  createCard('cz-t5', 'cz', 'traps', 'zkušenosti s aplikací', 'досвід роботи із застосунком', 'Mám dobré zkušenosti s touto metodou.', 'Mám dobré ___ s touto metodou.', 'zkušenosti', 'Pojí se s předložkou S + 7. pád.', null, 'B1', 'neutral', 'досвід'),
  createCard('cz-t6', 'cz', 'traps', 'chatovat s tebou', 'спілкуватися з тобою', 'Na základě chatů s tebou jsem upravila plán.', 'Na základě chatů ___ tebou jsem upravila plán.', 's', '7. pád (s kým? s čím?) vyžaduje předložku S.', null, 'A2', 'informal', 'з'),
  createCard('cz-t7', 'cz', 'traps', 'efektivní metoda', 'ефективний метод', 'Hledám efektivní metodu pro své denní potřeby.', 'Hledám ___ metodu pro své denní potřeby.', 'efektivní', 'Měkké přídavné jméno (vzor jarní): koncovka -í zůstává.', null, 'B1', 'neutral', 'ефективну'),
- createCard('cz-w1', 'cz', 'work', 'výkresová dokumentace', 'креслярська документація', 'Do pátku musíme aktualizovat výkresovou dokumentaci.', 'Do pátku musíme aktualizovat ___ dokumentaci.', 'výkresovou', '4. pád ženského rodu.', null, 'B1', 'formal', 'креслярську'),
+ createCard('cz-t8', 'cz', 'traps', 'vylepšil bys', 'ти би покращив', 'Jak bys vylepšil tento návrh rozvaděče?', 'Jak ___ vylepšil tento návrh?', 'bys', 'Podmiňovací způsob 2. osoby (ty) je vždy BYS.', null, 'B1', 'informal', 'би ти'),
+ createCard('cz-w1', 'cz', 'work', 'výkresová dokumentace', 'креслярська документація', 'Do pátku musíme aktualizovat výkresovou dokumentaci v EPLANu.', 'Do pátku musíme aktualizovat ___ dokumentaci.', 'výkresovou', '4. pád ženského rodu.', null, 'B1', 'formal', 'креслярську'),
  createCard('cz-w2', 'cz', 'work', 'zapojení rozvaděče', 'підключення електрошафи', 'Zkontrolovala jsem schéma zapojení rozvaděče.', 'Zkontrolovala jsem schéma zapojení ___.', 'rozvaděče', 'Ten rozvaděč → 2. pád rozvaděče.', null, 'B2', 'formal', 'електрошафи'),
  createCard('cz-f1', 'cz', 'family', 'preventivní prohlídka', 'профілактичний огляд', 'Ráda bych objednala dceru na preventivní prohlídku.', 'Ráda bych objednala dceru na ___ prohlídku.', 'preventivní', 'Měkké přídavné jméno „preventivní“.', null, 'A2', 'formal', 'профілактичний'),
+ createCard('cz-fin1', 'cz', 'finance', 'investovat do ETF', 'інвестувати в ETF', 'Nejlepší je pravidelně investovat do globálních ETF.', 'Nejlepší je pravidelně investovat ___ globálních ETF.', 'do', 'Investovat DO čeho (2. pád).', null, 'B1', 'neutral', 'в / у'),
  createCard('en-w1', 'en', 'work', 'cable sizing', 'розрахунок перерізу кабелю', 'We need to carry out cable sizing before ordering trays.', 'We need to ___ out cable sizing before ordering trays.', 'carry', 'Collocation: "carry out" (perform).', null, 'B1', 'formal', 'виконати'),
  createCard('en-w2', 'en', 'work', 'latest revision', 'остання ревізія', 'Please verify we are working off the latest P&ID revision.', 'Please verify we are working off the ___ P&ID revision.', 'latest', '"Latest" = most recent.', null, 'B2', 'formal', 'найновіша'),
  createCard('en-w3', 'en', 'work', 'flag an issue', 'повідомити про проблему', 'I want to flag a voltage drop issue early.', 'I want to ___ a voltage drop issue early.', 'flag', 'Proactively raise attention to a risk.', null, 'B2', 'neutral', 'позначити'),
@@ -159,27 +501,40 @@
  ];
 
  const DISCOVERY_POOL = [
- { id: 'd-cz-1', lang: 'cz', category: 'work', level: 'B1', register: 'formal', phrase: 'vzít v úvahu', ukr: 'взяти до уваги', distractors: ['відкласти на потім', 'скасувати зустріч'], example: 'Při návrhu musíme vzít v úvahu rezervu prostoru.', grammarNote: 'Formální vazba: vzít v úvahu + 4. pád.' },
- { id: 'd-cz-2', lang: 'cz', category: 'traps', level: 'B1', register: 'neutral', phrase: 'záleží na situaci', ukr: 'залежить від ситуації', distractors: ['не має значення', 'вирішено остаточно'], example: 'Záleží na konkrétní situaci a dostupnosti.', grammarNote: 'V CZ vždy záleží NA + 6. pád.' },
- { id: 'd-cz-3', lang: 'cz', category: 'work', level: 'B2', register: 'formal', phrase: 'v souladu s normou', ukr: 'відповідно до норми', distractors: ['всупереч правилам', 'за бажанням'], example: 'Zapojení je v souladu s normou ČSN.', grammarNote: 'Předložka „v souladu s“ + 7. pád.' },
- { id: 'd-cz-4', lang: 'cz', category: 'family', level: 'A2', register: 'informal', phrase: 'vyzvednout ze školky', ukr: 'забрати з садочка', distractors: ['відвести до лікаря', 'записати на гурток'], example: 'Musím vyzvednout dceru ze školky.', grammarNote: 'Vyzvednout koho Z čeho (2. pád).' },
- { id: 'd-en-1', lang: 'en', category: 'work', level: 'B1', register: 'informal', phrase: 'touch base', ukr: 'коротко зв’язатися', distractors: ['почати з нуля', 'закрити проєкт'], example: 'Let’s touch base tomorrow morning.', grammarNote: 'Business idiom for a quick sync.' },
- { id: 'd-en-2', lang: 'en', category: 'work', level: 'B2', register: 'formal', phrase: 'pending confirmation', ukr: 'в очікуванні підтвердження', distractors: ['уже підписано', 'відхилено'], example: 'The list is ready, pending confirmation.', grammarNote: 'Official status phrase.' }
+ { id: 'disc-cz-1', lang: 'cz', category: 'work', microTopic: 'work_it', level: 'B1', register: 'formal', phrase: 'vzít v úvahu', ukr: 'взяти до уваги', distractors: ['відкласти на потім', 'скасувати зустріч'], example: 'Při návrhu rozvaděče musíme vzít v úvahu rezervu prostoru.', grammarNote: 'Formální vazba: vzít v úvahu + 4. pád.' },
+ { id: 'disc-cz-2', lang: 'cz', category: 'work', microTopic: 'work_it', level: 'B2', register: 'formal', phrase: 'v souladu s normou', ukr: 'відповідно до стандарту / норми', distractors: ['всупереч правилам', 'за бажанням'], example: 'Zapojení musí být v souladu s platnou normou ČSN.', grammarNote: 'Předložka „v souladu s“ + 7. pád.' },
+ { id: 'disc-cz-3', lang: 'cz', category: 'work', microTopic: 'daily_dialogues', level: 'B1', register: 'informal', phrase: 'dát vědět', ukr: 'дати знати / повідомити', distractors: ['забути про домовленість', 'відмовитися від роботи'], example: 'Až dorazí podklady, hned mi dej vědět.', grammarNote: 'Běžná neformální fráze: dát vědět komu.' },
+ { id: 'disc-cz-4', lang: 'cz', category: 'traps', microTopic: 'daily_dialogues', level: 'B1', register: 'neutral', phrase: 'záleží na situaci', ukr: 'залежить від ситуації', distractors: ['не має значення', 'вирішено остаточно'], example: 'Záleží na konkrétní situaci.', grammarNote: 'V CZ vždy záleží NA + 6. pád.' },
+ { id: 'disc-cz-5', lang: 'cz', category: 'family', microTopic: 'daily_dialogues', level: 'A2', register: 'informal', phrase: 'vyzvednout ze školky', ukr: 'забрати з садочка', distractors: ['відвести до лікаря', 'записати на гурток'], example: 'Musím vyzvednout dceru ze školky.', grammarNote: 'Vyzvednout koho Z čeho (2. pád).' },
+ { id: 'disc-en-1', lang: 'en', category: 'work', microTopic: 'work_it', level: 'B1', register: 'formal', phrase: 'proceed with installation', ukr: 'продовжити монтаж / встановлення', distractors: ['відкласти відвантаження', 'скасувати перевірку'], example: 'Once approved, the team can proceed with installation.', grammarNote: 'Collocation: proceed WITH [noun].' },
+ { id: 'disc-en-2', lang: 'en', category: 'work', microTopic: 'work_it', level: 'B2', register: 'formal', phrase: 'pending confirmation', ukr: 'в очікуванні підтвердження', distractors: ['уже підписано', 'відхилено'], example: 'The final cable list is ready, pending confirmation.', grammarNote: 'Official status phrase.' },
+ { id: 'disc-en-3', lang: 'en', category: 'work', microTopic: 'idioms_slang', level: 'B1', register: 'informal', phrase: 'touch base', ukr: 'коротко зв’язатися', distractors: ['почати з нуля', 'закрити проєкт'], example: 'Let’s touch base tomorrow morning.', grammarNote: 'Business idiom for a quick sync.' }
  ];
 
  // =========================================================================
- // UTILITIES: NORMALIZATION, DIACRITICS DIFF, SMART CLOZE, INFLECTION MATCH
+ // 3. v.13 NEW HELPERS: DIACRITICS DIFF, SMART CLOZE, INFLECTION MATCH
  // =========================================================================
+ const isLocalFileMode = window.location.protocol === 'file:' || window.location.protocol === 'content:';
  const todayKey = () => new Date().toISOString().slice(0, 10);
+
  function escapeHtml(str) {
  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
  }
+
  function stripDiacritics(str) {
  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
  }
+
  function normalize(str) {
  return stripDiacritics(str).toLowerCase().replace(/[.,!?;:"'()–—-]/g, ' ').replace(/\s+/g, ' ').trim();
  }
+
+ function sanitizeToExpression(text) {
+ const cleaned = String(text || '').replace(/[.!?]+$/g, '').replace(/\s+/g, ' ').trim();
+ const words = cleaned.split(' ').filter(Boolean);
+ return words.length > 4 ? words.slice(0, 4).join(' ') : cleaned;
+ }
+
  function shuffleArray(arr) {
  const copy = [...arr];
  for (let i = copy.length - 1; i > 0; i--) {
@@ -188,15 +543,9 @@
  }
  return copy;
  }
- function speakText(text, lang, rate = 1.0) {
- if (!window.speechSynthesis || !text) return;
- try {
- window.speechSynthesis.cancel();
- const u = new SpeechSynthesisUtterance(text);
- u.lang = lang === 'cz' ? 'cs-CZ' : 'en-US';
- u.rate = rate;
- window.speechSynthesis.speak(u);
- } catch {}
+
+ function tokenizeLetters(phrase) {
+ return Array.from(String(phrase || '').trim()).map((ch) => (ch === ' ' ? '␣' : ch));
  }
 
  function buildDiacriticsDiffHtml(userInput, expected) {
@@ -220,7 +569,7 @@
  function checkActiveRecallAnswer(userInput, expected) {
  const uRaw = String(userInput || '').trim().toLowerCase();
  const eRaw = String(expected || '').trim().toLowerCase();
- if (!uRaw || !eRaw) return { ok: false, exact: false, hasDiacriticsIssue: false, diffHtml: '' };
+ if (!uRaw || !eRaw) return { ok: false, exact: false, hasDiacriticsIssue: false, diffHtml: escapeHtml(expected) };
  if (uRaw === eRaw) return { ok: true, exact: true, hasDiacriticsIssue: false, diffHtml: escapeHtml(expected) };
  if (normalize(uRaw) === normalize(eRaw)) {
  return { ok: true, exact: false, hasDiacriticsIssue: true, diffHtml: buildDiacriticsDiffHtml(userInput, expected) };
@@ -262,49 +611,221 @@
  });
  }
 
+ function speakText(text, lang, rate = 1.0) {
+ if (!window.speechSynthesis || !text) return;
+ try {
+ window.speechSynthesis.cancel();
+ const u = new SpeechSynthesisUtterance(text);
+ u.lang = lang === 'cz' ? 'cs-CZ' : 'en-US';
+ u.rate = rate;
+ window.speechSynthesis.speak(u);
+ } catch {}
+ }
+
  // =========================================================================
- // STATE & PERSISTENCE
+ // 4. STATE, PWA INSTALLER & PERSISTENCE (FROM v.12)
  // =========================================================================
+ let deferredInstallPrompt = null;
+ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+
+ function generateIconDataUrl(size) {
+ const canvas = document.createElement('canvas');
+ canvas.width = size;
+ canvas.height = size;
+ const ctx = canvas.getContext('2d');
+ const grad = ctx.createLinearGradient(0, 0, size, size);
+ grad.addColorStop(0, '#4F46E5');
+ grad.addColorStop(1, '#059669');
+ const r = size * 0.22;
+ ctx.fillStyle = grad;
+ ctx.beginPath();
+ ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
+ ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
+ ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
+ ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.closePath(); ctx.fill();
+ ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = Math.max(4, size * 0.02);
+ ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2); ctx.stroke();
+ ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.round(size * 0.37)}px Inter, system-ui, sans-serif`;
+ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LF', size / 2, size / 2 + size * 0.03);
+ ctx.fillStyle = '#34D399'; ctx.beginPath(); ctx.arc(size * 0.75, size * 0.26, size * 0.047, 0, Math.PI * 2); ctx.fill();
+ return canvas.toDataURL('image/png');
+ }
+
+ function downloadPwaFile(which) {
+ let filename = '', url = '';
+ if (which === 'manifest') {
+ filename = 'manifest.json';
+ const data = {
+ name: 'LinguaFlow v.15 — CZ & EN Trenér', short_name: 'LinguaFlow',
+ start_url: './index.html', scope: './', display: 'standalone',
+ background_color: '#0f172a', theme_color: '#4f46e5',
+ icons: [
+ { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+ { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+ ]
+ };
+ url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+ } else if (which === 'sw') {
+ filename = 'sw.js';
+ const sw = `const CACHE = 'linguaflow-v15';\nself.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json']))); self.skipWaiting(); });\nself.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });\n`;
+ url = URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }));
+ } else if (which === 'icon192') {
+ filename = 'icon-192.png'; url = generateIconDataUrl(192);
+ } else if (which === 'icon512') {
+ filename = 'icon-512.png'; url = generateIconDataUrl(512);
+ }
+ const a = document.createElement('a'); a.href = url; a.download = filename;
+ document.body.appendChild(a); a.click(); a.remove();
+ if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 1000);
+ showToast(`Stažen soubor: ${filename}`);
+ }
+
+ function defaultState() {
+ return {
+ uiLang: 'cz', targetLang: 'cz', darkMode: false,
+ apiKey: '', aiModel: GEMINI_MODEL, updatedAt: 0,
+ cards: INITIAL_CARDS,
+ rejectedWords: { cz: [], en: [] },
+ seenWords: { cz: [], en: [] },
+ discoveryBag: { cz: [], en: [] },
+ wordQueue: { cz: [], en: [] },
+ roleplayHistory: { cz: [], en: [] },
+ profiles: {
+ cz: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [], calibration: { guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } } },
+ en: { cefr: null, activeCefr: null, weakAreas: [], streak: 1, lastActiveDate: null, dailyLog: {}, dailyNewLog: {}, weakSpots: [], testHistory: [], calibration: { guess: { ok: 0, total: 0 }, likely: { ok: 0, total: 0 }, certain: { ok: 0, total: 0 } } }
+ }
+ };
+ }
+
  function loadState() {
  try {
  const raw = localStorage.getItem(STORAGE_KEY);
  if (raw) {
  const p = JSON.parse(raw);
- if (p && Array.isArray(p.cards)) return p;
+ if (p && Array.isArray(p.cards)) return { ...defaultState(), ...p };
  }
  } catch {}
- return {
- uiLang: 'cz', targetLang: 'cz', darkMode: false, apiKey: '', aiModel: GEMINI_MODEL,
- cards: INITIAL_CARDS,
- seenWords: { cz: [], en: [] },
- profiles: {
- cz: { cefr: 'B1', streak: 1, dailyLog: {}, dailyNewLog: {} },
- en: { cefr: 'B1', streak: 1, dailyLog: {}, dailyNewLog: {} }
- }
- };
+ return defaultState();
  }
  let state = loadState();
+
  function saveState() {
+ state.updatedAt = Date.now();
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
  }
 
  const view = {
  tab: 'today',
+ sessionLength: 8,
  session: null,
- discovery: { active: false, currentItem: null, options: [], selectedOption: null, answered: false, isCorrect: false, recallInput: '', recallChecked: false, recallResult: null },
+ discovery: {
+ active: false, microTopic: 'daily_dialogues', speechStyle: 'neutral',
+ currentItem: null, options: [], selectedOption: null, answered: false, isCorrect: false,
+ recallInput: '', recallChecked: false, recallResult: null
+ },
+ chat: {
+ active: false, topic: 'doctor', style: 'neutral', partner: 'doctor', level: 'B1',
+ wordCount: 3, targetWords: [], usedWords: [], messages: [], input: '', sending: false
+ },
  rules: { search: '', level: 'all' },
- chat: { active: false, topic: 'doctor', style: 'neutral', partner: 'doctor', level: 'B1', wordCount: 3, targetWords: [], usedWords: [], messages: [], input: '' },
+ test: {
+ active: false, questions: [], idx: 0, answers: {}, currentVal: '', result: null
+ },
+ addModalOpen: false,
+ installModalOpen: false,
+ showApiKey: false,
+ apiTesting: false,
+ apiTestStatus: null,
+ addForm: { raw: '', category: 'traps', phrase: '', ukr: '', note: '', example: '', svg: CATEGORY_SVGS.traps },
+ library: { search: '', cat: 'all', level: 'all' },
  toast: ''
+ };
+
+ const PLACEMENT_QUESTIONS = {
+ cz: [
+ { id: 'q1', level: 'A1', prompt: 'Já ___ z Ukrajiny, ale teď bydlím v Praze.', options: ['jsem', 'jsi', 'je', 'jsme'], answer: 'jsem', rule: '1. os. j. č.: já jsem.' },
+ { id: 'q2', level: 'A2', prompt: 'Chci si definovat ___ vstupní úroveň češtiny.', options: ['můj', 'svou', 'své', 'mého'], answer: 'svou', rule: 'Ta úroveň (ženský rod) → svou úroveň.' },
+ { id: 'q3', level: 'A2', prompt: 'Na základě chatů ___ tebou jsem upravila plán.', options: ['z', 's', 'od', 'se'], answer: 's', rule: '7. pád (s kým?) = předložka S.' },
+ { id: 'q4', level: 'B1', prompt: 'Chci, ___ se můj progres ukládal automaticky.', options: ['že by', 'že bych', 'aby', 'abych'], answer: 'aby', rule: 'UKR „щоб“ = CZ spojka ABY.' },
+ { id: 'q5', level: 'B1', prompt: 'AI vybere 10 slov na základě ___.', options: ['video', 'videa', 'videu', 'videem'], answer: 'videa', rule: 'Slovo video (vzor město): 2. pád videa.' },
+ { id: 'q6', level: 'B2', prompt: 'Tato metoda byla vědecky prokázána ___.', options: ['od vědců', 'vědci', 's vědci', 'pro vědce'], answer: 'vědci', rule: 'Trpný rod + 7. pád původce (vědci).' },
+ { id: 'q7', level: 'C1', prompt: 'V této fázi projektu ___ otázka kompatibility.', options: ['vyvstává', 'vznikne', 'dělá se', 'stojí'], answer: 'vyvstává', rule: 'Formální kolokace: vyvstává otázka.' }
+ ],
+ en: [
+ { id: 'e1', level: 'A1', prompt: 'I ___ an electrical engineer living in Prague.', options: ['am', 'is', 'are', 'be'], answer: 'am', rule: 'First person singular: I am.' },
+ { id: 'e2', level: 'A2', prompt: 'I ___ the schematics yet; I will finish them by 3 PM.', options: ['didn’t finish', 'haven’t finished', 'don’t finish', 'not finished'], answer: 'haven’t finished', rule: 'Present Perfect with "yet".' },
+ { id: 'e3', level: 'A2', prompt: 'I am writing to follow up ___ my previous email.', options: ['at', 'to', 'on', 'with'], answer: 'on', rule: 'Phrasal verb: follow up ON.' },
+ { id: 'e4', level: 'B1', prompt: 'When flying with a toddler, it is worth ___ a direct flight.', options: ['to book', 'book', 'booking', 'booked'], answer: 'booking', rule: 'Be worth + -ing.' },
+ { id: 'e5', level: 'B1', prompt: 'We need to ___ out cable sizing before ordering trays.', options: ['make', 'do', 'carry', 'take'], answer: 'carry', rule: 'Collocation: carry out.' },
+ { id: 'e6', level: 'B2', prompt: 'Could you let me know ___ the latest P&ID revision?', options: ['where is', 'if we have', 'where is located', 'do we have'], answer: 'if we have', rule: 'Indirect question word order.' },
+ { id: 'e7', level: 'C1', prompt: 'Not only ___ the wiring error, but she also proposed a safer layout.', options: ['she spotted', 'did she spot', 'spotted she', 'has she spot'], answer: 'did she spot', rule: 'Inversion after "Not only".' }
+ ]
  };
 
  function showToast(msg) {
  view.toast = msg;
  render();
- setTimeout(() => { if (view.toast === msg) { view.toast = ''; render(); } }, 2800);
+ setTimeout(() => { if (view.toast === msg) { view.toast = ''; render(); } }, 3000);
+ }
+
+ // SM-2 Spaced Repetition Updater (v.15)
+ function updateCardSM2(card, isOk, isHyper = false) {
+ let { reps = 0, interval = 0, easeFactor = 2.5 } = card;
+ const DAY = 86400000;
+ if (!isOk || isHyper) {
+ return {
+ ...card,
+ reps: 0,
+ interval: 0,
+ easeFactor: Number(Math.max(1.3, easeFactor - (isHyper ? 0.25 : 0.2)).toFixed(2)),
+ nextReview: Date.now() + 10 * 60 * 1000,
+ status: 'learning'
+ };
+ }
+ reps += 1;
+ if (reps === 1) interval = 1;
+ else if (reps === 2) interval = 3;
+ else if (reps === 3) interval = 7;
+ else interval = Math.round(interval * easeFactor);
+ easeFactor = Math.min(3.0, Number((easeFactor + 0.1).toFixed(2)));
+ return {
+ ...card,
+ reps,
+ interval,
+ easeFactor,
+ nextReview: Date.now() + interval * DAY,
+ status: reps >= 3 ? 'mastered' : 'learning'
+ };
+ }
+
+ // Gemini AI Helper for Live Chat (v.15)
+ async function callChatGemini(userText, lng, justUsedWords) {
+ const key = (state.apiKey || '').trim();
+ if (!key) return null;
+ const ch = view.chat;
+ const model = state.aiModel || GEMINI_MODEL;
+ const targetName = lng === 'cz' ? 'Czech' : 'English';
+ const topicObj = CHAT_TOPICS.find((x) => x.id === ch.topic) || CHAT_TOPICS[0];
+ const partnerObj = CHAT_PARTNERS.find((x) => x.id === ch.partner) || CHAT_PARTNERS[0];
+ const unused = ch.targetWords.filter((w) => !ch.usedWords.includes(w.phrase)).map((w) => w.phrase).join(', ');
+ const sys = `You are roleplaying as "${partnerObj.en}" in scenario "${topicObj.en}" (style: ${ch.style}, target language: ${targetName}).
+Reply naturally in 1–2 sentences in ${targetName}. If the user made a grammar mistake, add one brief polite correction in parentheses at the end. Never use Russian.${unused ? ` Gently steer the conversation so the user can use: ${unused}.` : ''}${justUsedWords.length ? ` Acknowledge that the user just used: ${justUsedWords.join(', ')}.` : ''}`;
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ systemInstruction: { parts: [{ text: sys }] },
+ contents: [{ role: 'user', parts: [{ text: userText }] }],
+ generationConfig: { maxOutputTokens: 160 }
+ })
+ });
+ if (!res.ok) return null;
+ const data = await res.json();
+ return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
  }
 
  // =========================================================================
- // SITUATION CHAT HELPERS
+ // 5. SITUATION CHAT HELPERS (v.13)
  // =========================================================================
  function getAllowedPartnersForTopic(topicId) {
  const tObj = CHAT_TOPICS.find((x) => x.id === topicId) || CHAT_TOPICS[0];
@@ -335,11 +856,11 @@
  const turn = ch.messages.length;
  const gibberish = normalize(userText).length < 4 || !/[aeiouyáéíóúůýě]/i.test(userText);
  if (lng === 'cz') {
- if (gibberish) return 'Promiň, tomu jsem úplně nerozuměl. Zkus to prosím napsat celou větou, abychom mohli pokračovat.';
+ if (gibberish) return 'Promiň, tomu jsem úplně nerozuměl. Zkus to prosím napsat celou větou.';
  if (justUsedWords.length > 0) {
  const praised = justUsedWords.map((w) => `„${w}“`).join(', ');
  return unused.length > 0
- ? `Super, přirozeně jsi použila ${praised}! Jak bys v téhle situaci reagovala dál? (Zkus třeba „${unused[0].phrase}“.)`
+ ? `Super, přirozeně jsi použila ${praised}! Jak bys pokračovala dál? (Zkus třeba „${unused[0].phrase}“.)`
  : `Výborně, použila jsi i ${praised} — všechna cílová slova z této situace máš splněná!`;
  }
  const list = [
@@ -356,42 +877,52 @@
  ? `Nice, you used ${praised}! What would you say next? (Try "${unused[0].phrase}".)`
  : `Awesome, you used ${praised} and completed all target words!`;
  }
- const enList = [
- 'That makes sense. Could you share one more specific detail?',
- 'Got it. What would you suggest as the next step?',
- 'Okay, noted. When would work best for you?'
- ];
- return enList[turn % enList.length] + (unused[0] ? ` (Tip: try "${unused[0].phrase}" in any form.)` : '');
+ return 'That makes sense. Could you share one more specific detail?' + (unused[0] ? ` (Tip: try "${unused[0].phrase}".)` : '');
  }
 
  // =========================================================================
- // RENDERERS
+ // 6. RENDERERS (MERGED v.12 + v.13)
  // =========================================================================
- function renderToday() {
+ function renderAudioButtons(text, lang) {
+ const safe = escapeHtml(text);
+ return `
+ <div class="inline-flex items-center gap-1 shrink-0">
+ <button type="button" data-speak="${safe}" data-lang="${lang}" data-rate="1" class="tap-target px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">🔊 1.0×</button>
+ <button type="button" data-speak="${safe}" data-lang="${lang}" data-rate="0.75" class="tap-target px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold">0.75×</button>
+ </div>`;
+ }
+
+ function renderTodayTab() {
+ const t = UI[state.uiLang];
  const lng = state.targetLang;
- const cards = state.cards.filter((c) => c.lang === lng);
+ const prof = state.profiles[lng];
+ const activeLevel = prof.activeCefr || prof.cefr || 'B1';
+ const langCards = state.cards.filter((c) => c.lang === lng);
+ const dueCount = langCards.filter((c) => !c.nextReview || c.nextReview <= Date.now()).length;
 
  if (view.discovery.active) {
  const d = view.discovery;
  const item = d.currentItem;
  return `
  <div class="max-w-xl mx-auto space-y-4">
- <button type="button" id="btn-disc-close" class="tap-target px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-sm">← Zpět</button>
+ <button type="button" id="btn-close-discovery" class="tap-target px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-sm">← Zpět</button>
  <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-4">
  ${!item ? `<p class="text-center text-sm font-bold">Všechna slova z ukázkového balíčku už jsi prošla.</p>` : `
- <div class="flex items-center justify-between">
+ <div class="flex items-center justify-between gap-2">
  <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-black">${escapeHtml(item.level || 'B1')}</span>
- <button type="button" data-speak="${escapeHtml(item.phrase)}" data-lang="${lng}" class="tap-target px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">🔊 Přehrát</button>
+ ${renderAudioButtons(item.phrase, lng)}
  </div>
+ <div class="flex items-center gap-3">
+ <div class="w-16 h-16 shrink-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">${CATEGORY_SVGS[item.category] || CATEGORY_SVGS.work}</div>
  <h3 class="text-2xl font-extrabold">${escapeHtml(item.phrase)}</h3>
+ </div>
  <p class="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl">„${escapeHtml(item.example)}“</p>
  <div class="space-y-2">
  ${d.options.map((opt) => `
  <button type="button" data-discopt="${escapeHtml(opt)}" ${d.answered ? 'disabled' : ''}
  class="tap-target w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold ${d.answered ? (opt === item.ukr ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 font-bold' : opt === d.selectedOption ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : 'opacity-50 border-slate-200') : 'border-slate-200 dark:border-slate-700 hover:border-indigo-500'}">
  ${escapeHtml(opt)}
- </button>
- `).join('')}
+ </button>`).join('')}
  </div>
  ${d.answered ? `
  <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2">
@@ -406,102 +937,92 @@
  ` : ''}
  `}
  </div>
- </div>
- `;
+ </div>`;
  }
 
  if (view.session && !view.session.done) {
  const s = view.session;
- const cur = s.tasks[s.idx];
+ const curObj = s.tasks[s.idx];
+ const cur = curObj.card || curObj;
+ const mode = curObj.mode || 'cloze';
  const cloze = buildSmartClozeTask(cur);
+ const pct = Math.round(((s.idx + (s.checked ? 1 : 0)) / s.tasks.length) * 100);
+ const expectedAns = mode === 'cloze' ? cloze.expected : cur.phrase;
+ const modeLabel = mode === 'cloze' ? 'CHYTRÉ CLOZE' : mode === 'listen' ? '🎧 POSLECHOVÝ DIKTÁT' : '✍️ AKTIVNÍ PŘEKLAD';
  return `
  <div class="max-w-xl mx-auto space-y-4">
  <div class="flex items-center justify-between gap-3">
  <button type="button" id="btn-exit-sess" class="tap-target px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold">✕</button>
+ <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+ <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+ </div>
+ <div class="flex items-center gap-2 shrink-0">
+ ${s.combo >= 2 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-xs font-black">🔥 ×${s.combo}</span>` : ''}
  <span class="text-xs font-bold text-slate-500">${s.idx + 1} / ${s.tasks.length}</span>
+ </div>
  </div>
  <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-4">
  <div class="flex items-center justify-between">
- <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">CLOZE</span>
- <button type="button" data-speak="${escapeHtml(cur.example)}" data-lang="${lng}" class="tap-target px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">🔊</button>
+ <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">${modeLabel}</span>
+ ${renderAudioButtons(mode === 'cloze' ? cur.example : cur.phrase, lng)}
  </div>
+ ${mode === 'cloze' ? `
  <p class="text-lg font-extrabold leading-relaxed">${escapeHtml(cloze.prompt)}</p>
  <p class="text-xs text-slate-500">Nápověda: ${escapeHtml(cur.grammarNote)}</p>
+ ` : mode === 'listen' ? `
+ <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Poslechni si výraz a napiš ho co nejpřesněji (včetně diakritiky):</p>
+ <p class="text-xs text-slate-500">Význam: 🇺🇦 ${escapeHtml(cur.ukr)}</p>
+ ` : `
+ <p class="text-sm font-bold text-slate-500">Přelož do ${lng === 'cz' ? 'češtiny' : 'angličtiny'}:</p>
+ <p class="text-2xl font-extrabold leading-snug">🇺🇦 ${escapeHtml(cur.ukr)}</p>
+ `}
  ${!s.checked ? `
- <input id="inp-sess-ans" type="text" value="${escapeHtml(s.input)}" placeholder="Tvůj pokus před otočením..." class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm" />
+ <input id="inp-sess-ans" type="text" value="${escapeHtml(s.input)}" placeholder="${t.attemptPlaceholder}" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm" />
  <div class="grid grid-cols-3 gap-2">
- ${['guess', 'likely', 'certain'].map((cf) => `<button type="button" data-conf="${cf}" class="tap-target py-2 rounded-xl text-xs font-bold border ${s.conf === cf ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${cf === 'guess' ? 'Tipuji' : cf === 'likely' ? 'Spíš ano' : '100% jistota'}</button>`).join('')}
+ ${['guess', 'likely', 'certain'].map((cf) => `<button type="button" data-conf="${cf}" class="tap-target py-2 rounded-xl text-xs font-bold border ${s.conf === cf ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${cf === 'guess' ? t.confGuess : cf === 'likely' ? t.confLikely : t.confCertain}</button>`).join('')}
  </div>
  <div class="flex gap-2">
  <button type="button" id="btn-sess-skip" class="tap-target px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Přeskočit →</button>
- <button type="button" id="btn-sess-check" class="tap-target flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm">Zkontrolovat</button>
+ <button type="button" id="btn-sess-check" class="tap-target flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm">${t.checkBtn}</button>
  </div>
  ` : `
+ ${s.isHyper ? `<div class="p-3 rounded-2xl bg-amber-100 dark:bg-amber-950/70 border border-amber-400 text-xs font-bold text-amber-950 dark:text-amber-100">⚠️ ${t.hypercorrectionTitle} — karta byla zařazena na konec relace k opravě!</div>` : ''}
  <div class="p-4 rounded-2xl border ${s.result.ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300'} space-y-1">
  <p class="text-sm font-extrabold">${s.result.ok ? (s.result.hasDiacriticsIssue ? '✓ Uznáno! Pozor na zvýrazněnou diakritiku:' : '✓ Přesně správně!') : '✗ Správný tvar:'}</p>
- <p class="text-lg font-bold">${s.result.diffHtml}</p>
+ <p class="text-lg font-bold">${s.result.diffHtml || escapeHtml(expectedAns)}</p>
  <p class="text-xs text-slate-600 dark:text-slate-300 pt-1">${escapeHtml(cur.example)}</p>
  </div>
- <button type="button" id="btn-sess-next" class="tap-target w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Další úkol →</button>
+ <button type="button" id="btn-sess-next" class="tap-target w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">${t.nextBtn} (Enter) →</button>
  `}
  </div>
- </div>
- `;
+ </div>`;
  }
 
  return `
  <div class="max-w-3xl mx-auto space-y-5">
+ ${isLocalFileMode ? `
+ <div class="rounded-3xl bg-amber-50 dark:bg-amber-950/60 border-2 border-amber-400 dark:border-amber-700 p-4 space-y-3">
+ <p class="text-xs font-extrabold text-amber-950 dark:text-amber-100">💾 ${t.fileModeTitle}</p>
+ <div class="grid grid-cols-2 gap-2">
+ <button type="button" data-quickbackup="save" class="tap-target py-2.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold">⬇ ${t.saveProgressBtn}</button>
+ <button type="button" data-quickbackup="load" class="tap-target py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-400 text-xs font-extrabold">⬆ ${t.loadProgressBtn}</button>
+ </div>
+ </div>` : ''}
+
  <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-5">
- <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
- <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">Slovíčka (${lng.toUpperCase()})</p><p class="text-2xl font-black text-indigo-600">${cards.length}</p></div>
- <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">Série dní</p><p class="text-2xl font-black text-emerald-600">🔥 ${state.profiles[lng].streak || 1}</p></div>
- <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">Úroveň</p><p class="text-2xl font-black">${state.profiles[lng].cefr || 'B1'}</p></div>
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+ <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">${t.dueCards}</p><p class="text-2xl font-black text-indigo-600">${dueCount}</p></div>
+ <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">${t.streakDays}</p><p class="text-2xl font-black text-emerald-600">🔥 ${prof.streak || 1}</p></div>
+ <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">${t.cefrLevel}</p><p class="text-2xl font-black">${activeLevel}</p></div>
+ <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><p class="text-[11px] font-bold uppercase text-slate-400">Slovník</p><p class="text-2xl font-black">${langCards.length}</p></div>
  </div>
- <button type="button" id="btn-start-sess" class="tap-target w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg">▶ Spustit chytré Cloze procvičování</button>
- <button type="button" id="btn-open-disc" class="tap-target w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-sm">✨ Objevovat nová slova</button>
+ <button type="button" id="btn-start-session" class="tap-target w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg">▶ ${t.startSession} (Chytré Cloze + Diakritika)</button>
+ <button type="button" id="btn-open-discovery" class="tap-target w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white font-bold text-sm">✨ ${t.discoverBtn}</button>
  </div>
- </div>
- `;
+ </div>`;
  }
 
- function renderRules() {
- const q = normalize(view.rules.search);
- const filtered = CZ_RULES.filter((r) => {
- if (view.rules.level !== 'all' && r.level !== view.rules.level) return false;
- if (q && !normalize(r.title + ' ' + r.rule + ' ' + r.example).includes(q)) return false;
- return true;
- });
- return `
- <div class="max-w-3xl mx-auto space-y-4">
- <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
- <h2 class="text-lg font-extrabold">📖 Pravidla českého jazyka (vzestupně od základů)</h2>
- <p class="text-xs text-slate-500">Podle školních osnov RVP a ověřeného zdroje ÚJČ AV ČR (prirucka.ujc.cas.cz).</p>
- <input id="inp-rules-search" type="text" value="${escapeHtml(view.rules.search)}" placeholder="Hledat pravidlo (např. aby, video, s/z, čárka)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
- <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
- ${['all', ...CEFR_LEVELS].map((lv) => `<button type="button" data-rulelvl="${lv}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${view.rules.level === lv ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${lv === 'all' ? 'Vše' : lv}</button>`).join('')}
- </div>
- </div>
- <div class="space-y-3">
- ${filtered.map((r) => `
- <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
- <div class="flex items-center justify-between gap-2 flex-wrap">
- <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(r.stage)}</span>
- <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black">${r.level}</span>
- </div>
- <h3 class="font-extrabold text-sm sm:text-base">${escapeHtml(r.title)}</h3>
- <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(r.rule)}</p>
- <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
- <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Příklad: „${escapeHtml(r.example)}“</span>
- <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 hover:underline">Ověřit v ÚJČ ↗</a>
- </div>
- </div>
- `).join('')}
- </div>
- </div>
- `;
- }
-
- function renderChat() {
+ function renderChatTab() {
  const ch = view.chat;
  const allowedPartners = getAllowedPartnersForTopic(ch.topic);
  if (!ch.active) {
@@ -529,9 +1050,8 @@
  ${allowedPartners.map((it) => `<button type="button" data-chatpartner="${it.id}" class="tap-target px-3 py-2.5 rounded-xl text-xs font-bold border ${ch.partner === it.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${escapeHtml(it[state.uiLang] || it.cz)}</button>`).join('')}
  </div>
  </div>
- <button type="button" id="btn-chat-start" class="tap-target w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg">▶ Spustit rozhovor</button>
- </div>
- `;
+ <button type="button" id="btn-chat-start" class="tap-target w-full py-4 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm shadow-lg">▶ Spustit rozhovor</button>
+ </div>`;
  }
  return `
  <div class="max-w-3xl mx-auto space-y-4">
@@ -553,114 +1073,407 @@
  ${m.partner ? `<p class="text-[10px] font-black uppercase text-indigo-500 mb-1">${escapeHtml(m.partner)}</p>` : ''}
  <p>${escapeHtml(m.text)}</p>
  </div>
- </div>
- `).join('')}
+ </div>`).join('')}
  </div>
  <form id="form-chat-send" class="flex gap-2">
  <input id="inp-chat-msg" type="text" value="${escapeHtml(ch.input)}" placeholder="Napiš svou odpověď v cílovém jazyce..." class="flex-1 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm" />
- <button type="submit" class="tap-target px-5 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Odeslat</button>
+ <button type="submit" ${ch.sending ? 'disabled' : ''} class="tap-target px-5 py-3 rounded-2xl bg-indigo-600 disabled:opacity-50 text-white font-bold text-sm">${ch.sending ? '…' : 'Odeslat'}</button>
  </form>
- </div>
- `;
+ </div>`;
  }
 
- function renderLibrary() {
- const cards = state.cards.filter((c) => c.lang === state.targetLang);
+ function renderRulesTab() {
+ const q = normalize(view.rules.search);
+ const filtered = CZ_RULES.filter((r) => {
+ if (view.rules.level !== 'all' && r.level !== view.rules.level) return false;
+ if (q && !normalize(r.title + ' ' + r.rule + ' ' + r.example).includes(q)) return false;
+ return true;
+ });
+ return `
+ <div class="max-w-3xl mx-auto space-y-4">
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+ <h2 class="text-lg font-extrabold">📖 Pravidla českého jazyka (vzestupně od základů)</h2>
+ <p class="text-xs text-slate-500">Podle školních osnov RVP a ověřeného zdroje ÚJČ AV ČR (prirucka.ujc.cas.cz).</p>
+ <input id="inp-rules-search" type="text" value="${escapeHtml(view.rules.search)}" placeholder="Hledat pravidlo (např. aby, video, s/z, čárka)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+ <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+ ${['all', ...CEFR_LEVELS].map((lv) => `<button type="button" data-rulelvl="${lv}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${view.rules.level === lv ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${lv === 'all' ? 'Vše' : lv}</button>`).join('')}
+ </div>
+ </div>
+ <div class="space-y-3">
+ ${filtered.map((r, rIdx) => `
+ <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+ <div class="flex items-center justify-between gap-2 flex-wrap">
+ <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(r.stage)}</span>
+ <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black">${r.level}</span>
+ </div>
+ <h3 class="font-extrabold text-sm sm:text-base">${escapeHtml(r.title)}</h3>
+ <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(r.rule)}</p>
+ <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+ <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Příklad: „${escapeHtml(r.example)}“</span>
+ <div class="flex items-center gap-2">
+ <button type="button" data-addrule="${rIdx}" class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold">+ Do slovníku</button>
+ <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 hover:underline">Ověřit v ÚJČ ↗</a>
+ </div>
+ </div>
+ </div>`).join('')}
+ </div>
+ </div>`;
+ }
+
+ function renderLibraryTab() {
+ const q = normalize(view.library.search);
+ const allCards = state.cards.filter((c) => c.lang === state.targetLang);
+ const cards = allCards.filter((c) => {
+ if (view.library.level !== 'all' && (c.level || 'B1') !== view.library.level) return false;
+ if (q && !normalize(c.phrase + ' ' + c.ukr + ' ' + c.example).includes(q)) return false;
+ return true;
+ });
  return `
  <div class="max-w-3xl mx-auto space-y-3">
- <h2 class="text-lg font-extrabold px-1">📚 Slovník (${cards.length})</h2>
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+ <div class="flex items-center justify-between px-1">
+ <h2 class="text-lg font-extrabold">📚 Knihovna (${cards.length} / ${allCards.length})</h2>
+ </div>
+ <input id="inp-lib-search" type="text" value="${escapeHtml(view.library.search)}" placeholder="Hledat slovo, překlad nebo příklad..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+ <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+ ${['all', ...CEFR_LEVELS].map((lv) => `<button type="button" data-liblvl="${lv}" class="tap-target px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${view.library.level === lv ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${lv === 'all' ? 'Vše' : lv}</button>`).join('')}
+ </div>
+ </div>
  ${cards.map((c) => `
  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex items-start justify-between gap-3">
  <div>
- <p class="font-extrabold text-sm">${escapeHtml(c.phrase)} <span class="text-xs font-bold text-indigo-500">${c.level || 'B1'}</span></p>
+ <p class="font-extrabold text-sm">${escapeHtml(c.phrase)} <span class="text-xs font-bold text-indigo-500">${c.level || 'B1'}</span> <span class="text-[10px] text-slate-400 font-semibold">${c.interval > 0 ? `• další za ${c.interval} d.` : '• nové'}</span></p>
  <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">🇺🇦 ${escapeHtml(c.ukr)}</p>
  <p class="text-xs text-slate-500 mt-1">${escapeHtml(c.example)}</p>
  </div>
- <button type="button" data-speak="${escapeHtml(c.phrase)}" data-lang="${c.lang}" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0">🔊</button>
+ <div class="flex items-center gap-1.5 shrink-0">
+ ${renderAudioButtons(c.phrase, c.lang)}
+ <button type="button" data-delcard="${c.id}" class="tap-target px-2.5 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 text-xs font-bold">✕</button>
  </div>
- `).join('')}
+ </div>`).join('')}
+ </div>`;
+ }
+
+ function renderProfileTab() {
+ const t = UI[state.uiLang];
+ const lng = state.targetLang;
+ const prof = state.profiles[lng];
+ const activeLevel = prof.activeCefr || prof.cefr || 'B1';
+ const ts = view.test;
+
+ if (ts.active) {
+ if (ts.result) {
+ return `
+ <div class="max-w-xl mx-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-4 text-center">
+ <div class="text-4xl">🎯</div>
+ <h2 class="text-xl font-extrabold">Výsledek rozřazovacího testu (${lng.toUpperCase()})</h2>
+ <p class="text-sm text-slate-500">Správně: <strong>${ts.result.correct} / ${ts.result.total}</strong> (${ts.result.pct} %)</p>
+ <div class="inline-block px-6 py-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-3xl font-black">${ts.result.cefr}</div>
+ <p class="text-xs text-slate-500">Tato úroveň byla automaticky nastavena jako tvoje aktivní úroveň.</p>
+ <button type="button" id="btn-test-close" class="tap-target w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Zpět do Profilu</button>
+ </div>`;
+ }
+ const q = ts.questions[ts.idx];
+ return `
+ <div class="max-w-xl mx-auto space-y-4">
+ <div class="flex items-center justify-between">
+ <button type="button" id="btn-test-close" class="tap-target px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-xs">← Zrušit test</button>
+ <span class="text-xs font-bold text-slate-500">Otázka ${ts.idx + 1} / ${ts.questions.length} (${q.level})</span>
+ </div>
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-6 space-y-4">
+ <p class="text-lg font-extrabold">${escapeHtml(q.prompt)}</p>
+ <div class="space-y-2">
+ ${q.options.map((opt) => `
+ <button type="button" data-testopt="${escapeHtml(opt)}"
+ class="tap-target w-full text-left px-4 py-3 rounded-2xl border text-sm font-semibold ${ts.currentVal === opt ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-bold' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">
+ ${escapeHtml(opt)}
+ </button>`).join('')}
+ </div>
+ <button type="button" id="btn-test-next" ${ts.currentVal ? '' : 'disabled'}
+ class="tap-target w-full py-3.5 rounded-2xl bg-indigo-600 disabled:opacity-40 text-white font-extrabold text-sm">
+ ${ts.idx + 1 >= ts.questions.length ? 'Vyhodnotit test' : 'Další otázka →'}
+ </button>
+ </div>
+ </div>`;
+ }
+
+ return `
+ <div class="max-w-3xl mx-auto space-y-5">
+ <!-- ROZŘAZOVACÍ TEST A VOLBA ÚROVNĚ -->
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+ <div class="flex items-center justify-between gap-2 flex-wrap">
+ <div>
+ <h2 class="text-lg font-extrabold">🎯 Profil & Rozřazovací test (${lng.toUpperCase()})</h2>
+ <p class="text-xs text-slate-500 mt-0.5">Zjisti svou úroveň CEFR (A1–C1) nebo si ji vyber ručně.</p>
+ </div>
+ <span class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-sm font-black">Aktivní: ${activeLevel}</span>
+ </div>
+ <div class="grid grid-cols-6 gap-1.5">
+ ${CEFR_LEVELS.map((lv) => `
+ <button type="button" data-setcefr="${lv}"
+ class="tap-target py-2 rounded-xl text-xs font-extrabold border ${activeLevel === lv ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+ ${lv}
+ </button>`).join('')}
+ </div>
+ <button type="button" id="btn-start-placement" class="tap-target w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md">
+ ▶ Zahájit test pro zjištění úrovně (${lng.toUpperCase()})
+ </button>
+ </div>
+
+ <!-- SPRÁVA GEMINI API KLÍČE -->
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+ <div class="flex items-center justify-between gap-2">
+ <h3 class="font-bold text-base">🔑 ${t.apiKeyTitle}</h3>
+ <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${state.apiKey ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'}">
+ <span class="w-2 h-2 rounded-full ${state.apiKey ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+ ${state.apiKey ? 'Aktivní' : 'Offline režim'}
+ </span>
+ </div>
+ <p class="text-xs text-slate-500 dark:text-slate-400">${t.apiKeyDesc}</p>
+ <div class="flex gap-2">
+ <input id="inp-api-key" type="${view.showApiKey ? 'text' : 'password'}" value="${escapeHtml(state.apiKey || '')}" placeholder="AIzaSy..." class="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono" />
+ <button type="button" id="btn-toggle-apikey" class="tap-target px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold shrink-0">${view.showApiKey ? 'Skrýt' : 'Zobrazit'}</button>
+ </div>
+ <div class="flex flex-col sm:flex-row gap-2">
+ <select id="sel-ai-model" class="flex-1 tap-target rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs sm:text-sm font-semibold">
+ ${AVAILABLE_MODELS.map((m) => `<option value="${m.id}" ${(state.aiModel || GEMINI_MODEL) === m.id ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+ </select>
+ <button type="button" id="btn-save-apikey" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">${t.saveKeyBtn}</button>
+ <button type="button" id="btn-test-apikey" ${view.apiTesting ? 'disabled' : ''} class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">${view.apiTesting ? 'Testuji…' : 'Otestovat'}</button>
+ </div>
+ ${view.apiTestStatus ? `<div class="rounded-xl border p-3 text-xs font-semibold ${view.apiTestStatus.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-800'}">${escapeHtml(view.apiTestStatus.message)}</div>` : ''}
+ </div>
+
+ <!-- ZÁLOHA A EXPORT -->
+ <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+ <h3 class="font-bold text-base">💾 ${t.backupTitle}</h3>
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+ <button type="button" id="btn-export-json" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${t.exportJson}</button>
+ <button type="button" id="btn-import-json" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${t.importJson}</button>
+ <button type="button" id="btn-export-csv" class="tap-target py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${t.exportCsv}</button>
+ </div>
+ </div>
+ </div>`;
+ }
+
+ function renderAddWordModal() {
+ if (!view.addModalOpen) return '';
+ const t = UI[state.uiLang];
+ const f = view.addForm;
+ return `
+ <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+ <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+ <div class="flex items-center justify-between">
+ <h3 class="text-lg font-extrabold">✨ ${t.addWordTitle}</h3>
+ <button type="button" id="btn-close-add" class="tap-target p-2 rounded-xl">✕</button>
+ </div>
+ <input id="inp-add-phrase" type="text" value="${escapeHtml(f.phrase)}" placeholder="Slovo / výraz (${state.targetLang.toUpperCase()})" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+ <input id="inp-add-ukr" type="text" value="${escapeHtml(f.ukr)}" placeholder="Переклад українською" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+ <textarea id="inp-add-example" rows="2" placeholder="Vzorová věta jako kontext" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">${escapeHtml(f.example)}</textarea>
+ <div class="flex justify-end gap-2">
+ <button type="button" id="btn-close-add-2" class="tap-target px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500">${t.cancelBtn}</button>
+ <button type="button" id="btn-save-add" class="tap-target px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t.acceptCardBtn}</button>
+ </div>
+ </div>
+ </div>`;
+ }
+
+ function renderInstallModal() {
+ if (!view.installModalOpen) return '';
+ return `
+ <div id="install-modal-backdrop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+ <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+ <div class="flex items-start justify-between gap-3">
+ <div>
+ <h3 class="text-lg font-extrabold">📲 Instalace na telefon (GitHub Pages)</h3>
+ <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Přidej si LinguaFlow na plochu jako samostatnou aplikaci.</p>
+ </div>
+ <button type="button" id="btn-close-install" aria-label="Zavřít" class="tap-target px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+ </div>
+
+ ${deferredInstallPrompt ? `
+ <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3.5 flex items-center justify-between gap-3">
+ <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Prohlížeč podporuje přímou instalaci jedním kliknutím.</span>
+ <button type="button" id="btn-native-install" class="tap-target px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Nainstalovat</button>
+ </div>
+ ` : ''}
+
+ <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+ <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3">
+ <div class="font-bold text-slate-900 dark:text-white mb-0.5">Android (Chrome / Edge)</div>
+ Otevři svou adresu na GitHub Pages → menu <strong>⋮</strong> → <strong>Přidat na plochu / Nainstalovat aplikaci</strong>.
+ </div>
+ <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3">
+ <div class="font-bold text-slate-900 dark:text-white mb-0.5">iPhone / iPad (Safari)</div>
+ Otevři stránku v Safari → <strong>Sdílet</strong> → <strong>Přidat na plochu</strong>.
+ </div>
+ </div>
+
+ <div class="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
+ <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Soubory pro GitHub repozitář (vedle index.html)</p>
+ <div class="grid grid-cols-2 gap-2">
+ <button type="button" data-dlpwa="manifest" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ manifest.json</button>
+ <button type="button" data-dlpwa="sw" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ sw.js</button>
+ <button type="button" data-dlpwa="icon192" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ icon-192.png</button>
+ <button type="button" data-dlpwa="icon512" class="tap-target px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-500 text-xs font-bold">↓ icon-512.png</button>
+ </div>
+ </div>
+ </div>
  </div>
  `;
  }
 
  function render() {
  document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+ const t = UI[state.uiLang];
  const navItems = [
- { id: 'today', icon: '⚡', label: 'Dnes' },
- { id: 'chat', icon: '💬', label: 'Chat' },
- { id: 'rules', icon: '📖', label: 'Pravidla CZ' },
- { id: 'library', icon: '📚', label: 'Slovník' }
+ { id: 'today', icon: '⚡', label: t.navToday },
+ { id: 'chat', icon: '💬', label: t.navChat },
+ { id: 'rules', icon: '📖', label: t.navRules },
+ { id: 'library', icon: '📚', label: t.navLibrary },
+ { id: 'profile', icon: '🎯', label: 'Profil' }
  ];
- const body =
- view.tab === 'today' ? renderToday() :
- view.tab === 'chat' ? renderChat() :
- view.tab === 'rules' ? renderRules() : renderLibrary();
-
+ const bodyHtml =
+ view.tab === 'today' ? renderTodayTab() :
+ view.tab === 'chat' ? renderChatTab() :
+ view.tab === 'rules' ? renderRulesTab() :
+ view.tab === 'library' ? renderLibraryTab() : renderProfileTab();
  document.getElementById('app').innerHTML = `
  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
  <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+ <div class="flex items-center gap-4">
  <div class="flex items-center gap-2">
  <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm">LF</div>
- <span class="font-extrabold">LinguaFlow</span>
+ <span class="font-extrabold hidden sm:inline">LinguaFlow</span>
  <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold">${APP_VERSION}</span>
  </div>
- <div class="flex items-center gap-2">
- <div class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
- ${['cz', 'en'].map((l) => `<button type="button" data-tlang="${l}" class="tap-target px-3 py-1 rounded-lg text-xs font-extrabold uppercase ${state.targetLang === l ? 'bg-indigo-600 text-white' : 'text-slate-500'}">${l}</button>`).join('')}
+ <nav class="hidden md:flex items-center gap-1">
+ ${navItems.map((n) => `<button type="button" data-nav="${n.id}" class="tap-target px-3 py-2 rounded-xl text-sm font-bold ${view.tab === n.id ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600' : 'text-slate-500'}">${n.icon} ${n.label}</button>`).join('')}
+ </nav>
  </div>
- <button type="button" id="btn-theme" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">${state.darkMode ? '☀️' : '🌙'}</button>
+ <div class="flex items-center gap-1.5">
+ <button type="button" id="btn-open-install" title="Instalace na telefon / PWA soubory" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">📲</button>
+ <button type="button" data-quickbackup="save" title="${t.saveProgressBtn}" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">💾</button>
+ <div class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+ ${['cz', 'en'].map((l) => `<button type="button" data-targetlang="${l}" class="tap-target px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase ${state.targetLang === l ? 'bg-indigo-600 text-white' : 'text-slate-500'}">${l}</button>`).join('')}
+ </div>
+ <span class="w-2.5 h-2.5 rounded-full shrink-0 ${state.apiKey ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+ <button type="button" id="btn-theme" class="tap-target px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">${state.darkMode ? '☀️' : '🌙'}</button>
  </div>
  </div>
  </header>
- <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-24">${body}</main>
- <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
- <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
- ${navItems.map((n) => `<button type="button" data-nav="${n.id}" class="tap-target flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold ${view.tab === n.id ? 'text-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/60' : 'text-slate-500'}"><span class="text-base">${n.icon}</span><span>${n.label}</span></button>`).join('')}
+ <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-28 md:pb-12">${bodyHtml}</main>
+
+ <button type="button" id="btn-open-add" aria-label="${t.addWordTitle}"
+ class="fixed right-4 bottom-20 md:right-8 md:bottom-8 z-40 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-3xl font-light shadow-xl shadow-indigo-600/30 flex items-center justify-center transition">
+ +
+ </button>
+
+ <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
+ <div class="grid grid-cols-5 gap-1">
+ ${navItems.map((n) => `
+ <button type="button" data-nav="${n.id}" class="tap-target flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition ${view.tab === n.id ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60' : 'text-slate-500'}">
+ <span class="text-base leading-none mb-1">${n.icon}</span>
+ <span>${n.label}</span>
+ </button>`).join('')}
  </div>
  </nav>
- ${view.toast ? `<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl">${escapeHtml(view.toast)}</div>` : ''}
+
+ ${renderAddWordModal()}
+ ${renderInstallModal()}
+ <input id="inp-import-file" type="file" accept="application/json" class="hidden" />
+ ${view.toast ? `<div aria-live="polite" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl">${escapeHtml(view.toast)}</div>` : ''}
  `;
  bindEvents();
  }
 
  function bindEvents() {
  document.querySelectorAll('[data-nav]').forEach((el) => el.onclick = () => { view.tab = el.dataset.nav; render(); });
- document.querySelectorAll('[data-tlang]').forEach((el) => el.onclick = () => { state.targetLang = el.dataset.tlang; view.session = null; view.discovery.active = false; view.chat.active = false; saveState(); render(); });
- document.querySelectorAll('[data-speak]').forEach((el) => el.onclick = () => speakText(el.dataset.speak, el.dataset.lang));
- const btnTheme = document.getElementById('btn-theme');
- if (btnTheme) btnTheme.onclick = () => { state.darkMode = !state.darkMode; saveState(); render(); };
+ document.querySelectorAll('[data-targetlang]').forEach((el) => el.onclick = () => { state.targetLang = el.dataset.targetlang; view.session = null; view.discovery.active = false; view.chat.active = false; view.test.active = false; saveState(); render(); });
+ document.querySelectorAll('[data-speak]').forEach((el) => el.onclick = () => speakText(el.dataset.speak, el.dataset.lang, Number(el.dataset.rate || 1)));
+ if (document.getElementById('btn-theme')) document.getElementById('btn-theme').onclick = () => { state.darkMode = !state.darkMode; saveState(); render(); };
 
- // Today & Session
- const btnStartSess = document.getElementById('btn-start-sess');
- if (btnStartSess) btnStartSess.onclick = () => {
- const pool = shuffleArray(state.cards.filter((c) => c.lang === state.targetLang));
- view.session = { tasks: pool, idx: 0, input: '', conf: 'likely', checked: false, result: null, done: false };
+ // Profile: CEFR Level & Placement Test
+ document.querySelectorAll('[data-setcefr]').forEach((el) => el.onclick = () => {
+ state.profiles[state.targetLang].activeCefr = el.dataset.setcefr;
+ saveState();
+ showToast(`Aktivní úroveň nastavena na ${el.dataset.setcefr}`);
+ });
+ if (document.getElementById('btn-start-placement')) document.getElementById('btn-start-placement').onclick = () => {
+ const qs = shuffleArray(PLACEMENT_QUESTIONS[state.targetLang] || PLACEMENT_QUESTIONS.cz);
+ view.test = { active: true, questions: qs, idx: 0, answers: {}, currentVal: '', result: null };
  render();
  };
- const btnExitSess = document.getElementById('btn-exit-sess');
- if (btnExitSess) btnExitSess.onclick = () => { view.session = null; render(); };
+ if (document.getElementById('btn-test-close')) document.getElementById('btn-test-close').onclick = () => { view.test.active = false; view.test.result = null; render(); };
+ document.querySelectorAll('[data-testopt]').forEach((el) => el.onclick = () => { view.test.currentVal = el.dataset.testopt; render(); });
+ if (document.getElementById('btn-test-next')) document.getElementById('btn-test-next').onclick = () => {
+ const ts = view.test;
+ const q = ts.questions[ts.idx];
+ if (!q || !ts.currentVal) return;
+ ts.answers[q.id] = ts.currentVal;
+ if (ts.idx + 1 < ts.questions.length) { ts.idx += 1; ts.currentVal = ''; render(); return; }
+ let correct = 0;
+ ts.questions.forEach((it) => { if (ts.answers[it.id] === it.answer) correct += 1; });
+ const pct = Math.round((correct / ts.questions.length) * 100);
+ const cefr = pct >= 85 ? 'C1' : pct >= 70 ? 'B2' : pct >= 50 ? 'B1' : pct >= 30 ? 'A2' : 'A1';
+ state.profiles[state.targetLang].cefr = cefr;
+ state.profiles[state.targetLang].activeCefr = cefr;
+ saveState();
+ ts.result = { correct, total: ts.questions.length, pct, cefr };
+ render();
+ };
+
+ // Session (Smart Cloze + Active Recall + Listening Dictation + SM-2)
+ const btnStartSess = document.getElementById('btn-start-session');
+ if (btnStartSess) btnStartSess.onclick = () => {
+ const pool = shuffleArray(state.cards.filter((c) => c.lang === state.targetLang))
+ .sort((a, b) => (a.nextReview || 0) - (b.nextReview || 0))
+ .slice(0, view.sessionLength || 8);
+ const modes = ['cloze', 'recall', 'listen'];
+ const tasks = pool.map((card, i) => ({ card, mode: modes[i % modes.length] }));
+ view.session = { tasks, idx: 0, input: '', conf: 'likely', checked: false, result: null, isHyper: false, combo: 0, done: false };
+ if (tasks[0]?.mode === 'listen') speakText(tasks[0].card.phrase, state.targetLang);
+ render();
+ };
+ if (document.getElementById('btn-exit-sess')) document.getElementById('btn-exit-sess').onclick = () => { view.session = null; render(); };
  const inpSess = document.getElementById('inp-sess-ans');
  if (inpSess) {
  inpSess.oninput = (e) => { view.session.input = e.target.value; };
  inpSess.onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('btn-sess-check')?.click(); };
  }
  document.querySelectorAll('[data-conf]').forEach((el) => el.onclick = () => { view.session.conf = el.dataset.conf; render(); });
- const btnCheck = document.getElementById('btn-sess-check');
- if (btnCheck) btnCheck.onclick = () => {
- const cur = view.session.tasks[view.session.idx];
+ if (document.getElementById('btn-sess-check')) document.getElementById('btn-sess-check').onclick = () => {
+ const s = view.session;
+ const curObj = s.tasks[s.idx];
+ const cur = curObj.card || curObj;
+ const mode = curObj.mode || 'cloze';
  const cloze = buildSmartClozeTask(cur);
- view.session.result = checkActiveRecallAnswer(view.session.input, cloze.expected);
- view.session.checked = true;
+ const expected = mode === 'cloze' ? cloze.expected : cur.phrase;
+ const res = checkActiveRecallAnswer(s.input, expected);
+ const isHyper = !res.ok && s.conf === 'certain';
+ s.result = res;
+ s.isHyper = isHyper;
+ s.checked = true;
+ s.combo = res.ok ? (s.combo || 0) + 1 : 0;
+ state.cards = state.cards.map((c) => c.id === cur.id ? updateCardSM2(c, res.ok, isHyper) : c);
+ saveState();
+ if (isHyper) {
+ s.tasks.push({ card: cur, mode: 'recall' });
+ }
  render();
  };
  const nextTask = () => {
- if (view.session.idx + 1 >= view.session.tasks.length) { view.session = null; showToast('Relace dokončena! 🎉'); return; }
- view.session.idx += 1; view.session.input = ''; view.session.checked = false; view.session.result = null; render();
+ const s = view.session;
+ if (!s) return;
+ if (s.idx + 1 >= s.tasks.length) { view.session = null; showToast('Relace dokončena! 🎉'); return; }
+ s.idx += 1; s.input = ''; s.checked = false; s.result = null; s.isHyper = false;
+ if (s.tasks[s.idx]?.mode === 'listen') speakText(s.tasks[s.idx].card.phrase, state.targetLang);
+ render();
  };
  if (document.getElementById('btn-sess-skip')) document.getElementById('btn-sess-skip').onclick = nextTask;
  if (document.getElementById('btn-sess-next')) document.getElementById('btn-sess-next').onclick = nextTask;
 
- // Discovery
+ // Discovery (with Active Consolidation)
  const loadDisc = () => {
  const pool = shuffleArray(DISCOVERY_POOL.filter((x) => x.lang === state.targetLang));
  const pick = pool[0] || null;
@@ -672,8 +1485,8 @@
  };
  render();
  };
- if (document.getElementById('btn-open-disc')) document.getElementById('btn-open-disc').onclick = loadDisc;
- if (document.getElementById('btn-disc-close')) document.getElementById('btn-disc-close').onclick = () => { view.discovery.active = false; render(); };
+ if (document.getElementById('btn-open-discovery')) document.getElementById('btn-open-discovery').onclick = loadDisc;
+ if (document.getElementById('btn-close-discovery')) document.getElementById('btn-close-discovery').onclick = () => { view.discovery.active = false; render(); };
  document.querySelectorAll('[data-discopt]').forEach((el) => el.onclick = () => {
  if (view.discovery.answered) return;
  view.discovery.selectedOption = el.dataset.discopt;
@@ -684,20 +1497,14 @@
  });
  const inpRecall = document.getElementById('inp-disc-recall');
  if (inpRecall) inpRecall.oninput = (e) => { view.discovery.recallInput = e.target.value; };
- const btnRecall = document.getElementById('btn-disc-recall-check');
- if (btnRecall) btnRecall.onclick = () => {
+ if (document.getElementById('btn-disc-recall-check')) document.getElementById('btn-disc-recall-check').onclick = () => {
  view.discovery.recallResult = checkActiveRecallAnswer(view.discovery.recallInput, view.discovery.currentItem.phrase);
  view.discovery.recallChecked = true;
  render();
  };
  if (document.getElementById('btn-disc-next')) document.getElementById('btn-disc-next').onclick = loadDisc;
 
- // Rules
- const inpRule = document.getElementById('inp-rules-search');
- if (inpRule) inpRule.oninput = (e) => { view.rules.search = e.target.value; render(); document.getElementById('inp-rules-search')?.focus(); };
- document.querySelectorAll('[data-rulelvl]').forEach((el) => el.onclick = () => { view.rules.level = el.dataset.rulelvl; render(); });
-
- // Chat
+ // Chat (v.13)
  document.querySelectorAll('[data-chattopic]').forEach((el) => el.onclick = () => {
  view.chat.topic = el.dataset.chattopic;
  const allowed = getAllowedPartnersForTopic(view.chat.topic);
@@ -724,10 +1531,10 @@
  const inpChat = document.getElementById('inp-chat-msg');
  if (inpChat) inpChat.oninput = (e) => { view.chat.input = e.target.value; };
  const formChat = document.getElementById('form-chat-send');
- if (formChat) formChat.onsubmit = (e) => {
+ if (formChat) formChat.onsubmit = async (e) => {
  e.preventDefault();
  const txt = view.chat.input.trim();
- if (!txt) return;
+ if (!txt || view.chat.sending) return;
  view.chat.messages.push({ role: 'user', text: txt });
  const justUsed = [];
  view.chat.targetWords.forEach((w) => {
@@ -737,12 +1544,140 @@
  }
  });
  view.chat.input = '';
- const reply = buildOfflineChatReply(txt, state.targetLang, justUsed);
- view.chat.messages.push({ role: 'ai', text: reply });
+ view.chat.sending = true;
  render();
+ let reply = null;
+ try {
+ reply = await callChatGemini(txt, state.targetLang, justUsed);
+ } catch {
+ reply = null;
+ }
+ view.chat.messages.push({ role: 'ai', text: reply || buildOfflineChatReply(txt, state.targetLang, justUsed) });
+ view.chat.sending = false;
+ render();
+ };
+
+ // Rules CZ (v.13 + v.15 Add to Dictionary & Cursor Preservation)
+ const inpRule = document.getElementById('inp-rules-search');
+ if (inpRule) inpRule.oninput = (e) => {
+ view.rules.search = e.target.value;
+ render();
+ const el = document.getElementById('inp-rules-search');
+ if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+ };
+ document.querySelectorAll('[data-rulelvl]').forEach((el) => el.onclick = () => { view.rules.level = el.dataset.rulelvl; render(); });
+ document.querySelectorAll('[data-addrule]').forEach((el) => el.onclick = () => {
+ const q = normalize(view.rules.search);
+ const filtered = CZ_RULES.filter((r) => {
+ if (view.rules.level !== 'all' && r.level !== view.rules.level) return false;
+ if (q && !normalize(r.title + ' ' + r.rule + ' ' + r.example).includes(q)) return false;
+ return true;
+ });
+ const rule = filtered[Number(el.dataset.addrule)];
+ if (!rule) return;
+ const sample = rule.example.split(',')[0].trim();
+ state.cards.unshift(createCard('rule-' + Date.now(), 'cz', 'traps', sample, rule.title, rule.example, rule.example, sample.split(' ')[0], rule.rule, null, rule.level, 'neutral', rule.title));
+ saveState();
+ showToast(`Přidáno do slovníku: „${sample}“`);
+ });
+
+ // Library Search & Filter (v.15)
+ const inpLib = document.getElementById('inp-lib-search');
+ if (inpLib) inpLib.oninput = (e) => {
+ view.library.search = e.target.value;
+ render();
+ const el = document.getElementById('inp-lib-search');
+ if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+ };
+ document.querySelectorAll('[data-liblvl]').forEach((el) => el.onclick = () => { view.library.level = el.dataset.liblvl; render(); });
+
+ // Library Delete
+ document.querySelectorAll('[data-delcard]').forEach((el) => el.onclick = () => {
+ state.cards = state.cards.filter((c) => c.id !== el.dataset.delcard);
+ saveState();
+ showToast(UI[state.uiLang].cardDeletedToast);
+ });
+
+ // API Key & Model (v.12)
+ if (document.getElementById('btn-toggle-apikey')) document.getElementById('btn-toggle-apikey').onclick = () => { view.showApiKey = !view.showApiKey; render(); };
+ if (document.getElementById('btn-save-apikey')) document.getElementById('btn-save-apikey').onclick = () => {
+ state.apiKey = document.getElementById('inp-api-key')?.value.trim() || '';
+ state.aiModel = document.getElementById('sel-ai-model')?.value || GEMINI_MODEL;
+ saveState();
+ showToast(state.apiKey ? 'Gemini API klíč a model uloženy.' : 'API klíč odebrán.');
+ };
+ if (document.getElementById('btn-test-apikey')) document.getElementById('btn-test-apikey').onclick = async () => {
+ const key = document.getElementById('inp-api-key')?.value.trim() || state.apiKey;
+ const model = document.getElementById('sel-ai-model')?.value || state.aiModel || GEMINI_MODEL;
+ if (!key) { view.apiTestStatus = { ok: false, message: 'Nejprve vlož Gemini API klíč.' }; render(); return; }
+ view.apiTesting = true; view.apiTestStatus = null; render();
+ try {
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+ method: 'POST', headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 8 } })
+ });
+ view.apiTestStatus = res.ok ? { ok: true, message: `Připojení funguje (${model}).` } : { ok: false, message: `Chyba ${res.status}.` };
+ } catch {
+ view.apiTestStatus = { ok: false, message: 'Síťová chyba při spojení s Google Gemini.' };
+ } finally { view.apiTesting = false; render(); }
+ };
+
+ // PWA Install Modal (v.12)
+ if (document.getElementById('btn-open-install')) document.getElementById('btn-open-install').onclick = () => { view.installModalOpen = true; render(); };
+ if (document.getElementById('btn-close-install')) document.getElementById('btn-close-install').onclick = () => { view.installModalOpen = false; render(); };
+ if (document.getElementById('install-modal-backdrop')) document.getElementById('install-modal-backdrop').onclick = (e) => { if (e.target.id === 'install-modal-backdrop') { view.installModalOpen = false; render(); } };
+ document.querySelectorAll('[data-dlpwa]').forEach((el) => el.onclick = () => downloadPwaFile(el.dataset.dlpwa));
+
+ // Add Word Modal
+ if (document.getElementById('btn-open-add')) document.getElementById('btn-open-add').onclick = () => { view.addForm = { phrase: '', ukr: '', example: '' }; view.addModalOpen = true; render(); };
+ const closeAdd = () => { view.addModalOpen = false; render(); };
+ if (document.getElementById('btn-close-add')) document.getElementById('btn-close-add').onclick = closeAdd;
+ if (document.getElementById('btn-close-add-2')) document.getElementById('btn-close-add-2').onclick = closeAdd;
+ if (document.getElementById('inp-add-phrase')) document.getElementById('inp-add-phrase').oninput = (e) => { view.addForm.phrase = e.target.value; };
+ if (document.getElementById('inp-add-ukr')) document.getElementById('inp-add-ukr').oninput = (e) => { view.addForm.ukr = e.target.value; };
+ if (document.getElementById('inp-add-example')) document.getElementById('inp-add-example').oninput = (e) => { view.addForm.example = e.target.value; };
+ if (document.getElementById('btn-save-add')) document.getElementById('btn-save-add').onclick = () => {
+ const p = sanitizeToExpression(view.addForm.phrase);
+ if (!p) return;
+ state.cards.unshift(createCard('custom-' + Date.now(), state.targetLang, 'work', p, view.addForm.ukr || 'Vlastní překlad', view.addForm.example || p, view.addForm.example || p, p.split(' ')[0], 'Vlastní kartička', null, 'B1', 'neutral', view.addForm.ukr));
+ saveState(); view.addModalOpen = false; showToast('Přijato a uloženo do SRS.');
+ };
+
+ // Export / Import (v.12)
+ const triggerExportJson = () => {
+ const safeExport = { ...state, apiKey: '' };
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' }));
+ a.download = `linguaflow-pokrok-${todayKey()}.json`; a.click();
+ showToast('Pokrok uložen do souboru JSON (bez API klíče).');
+ };
+ if (document.getElementById('btn-export-json')) document.getElementById('btn-export-json').onclick = triggerExportJson;
+ const inpImport = document.getElementById('inp-import-file');
+ if (document.getElementById('btn-import-json')) document.getElementById('btn-import-json').onclick = () => inpImport?.click();
+ document.querySelectorAll('[data-quickbackup]').forEach((el) => el.onclick = () => el.dataset.quickbackup === 'save' ? triggerExportJson() : inpImport?.click());
+ if (inpImport) inpImport.onchange = (e) => {
+ const file = e.target.files?.[0]; if (!file) return;
+ const r = new FileReader();
+ r.onload = () => { try { const p = JSON.parse(String(r.result)); if (p.cards) { state = { ...defaultState(), ...p }; saveState(); showToast('Záloha byla obnovena.'); render(); } } catch { showToast('Neplatný JSON soubor.'); } };
+ r.readAsText(file); e.target.value = '';
+ };
+ if (document.getElementById('btn-export-csv')) document.getElementById('btn-export-csv').onclick = () => {
+ const rows = state.cards.map((c) => `"${(c.phrase||'').replace(/"/g,'""')}","${(c.ukr||'').replace(/"/g,'""')}","${(c.example||'').replace(/"/g,'""')}"`);
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(new Blob(['\uFEFFPhrase,Ukrainian,Example\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+ a.download = `linguaflow-anki-${todayKey()}.csv`; a.click();
  };
  }
 
+ document.addEventListener('keydown', (e) => {
+ if (e.key === 'Escape' && (view.addModalOpen || view.installModalOpen)) {
+ view.addModalOpen = false; view.installModalOpen = false; render();
+ }
+ if (e.key === 'Enter' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+ if (view.session?.checked) document.getElementById('btn-sess-next')?.click();
+ else if (view.discovery?.answered) document.getElementById('btn-disc-next')?.click();
+ }
+ });
  render();
  })();
  </script>
